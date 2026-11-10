@@ -1,0 +1,6 @@
+{
+  "name": "NeuroHand-IoT Tele-Rehabilitation Dashboard",
+  "description": "Real-time tele-rehabilitation monitoring dashboard for stroke recovery with sEMG nerve signaling, flex articulation, and spasticity detection via MQTT.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

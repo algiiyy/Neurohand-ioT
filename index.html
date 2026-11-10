@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroHand-IoT | Tele-Rehabilitation & Monitoring Dashboard</title>
+  <meta name="description" content="Dashboard pemantauan rehabilitasi pasca-stroke berbasis IoT dengan telemetri sEMG dan sudut artikulasi sendi jari secara real-time via MQTT." />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            medical: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              700: '#0369A1',
+              900: '#0C4A6E',
+            },
+            clinical: {
+              card: 'rgba(255, 255, 255, 0.85)',
+              border: 'rgba(226, 232, 240, 0.8)',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Paho MQTT JavaScript Client CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Lucide Icons via unpkg -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    @keyframes pulse-alarm {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.02); }
+    }
+    .spasticity-alarm {
+      animation: pulse-alarm 0.9s infinite ease-in-out;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- Header Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
+      
+      <!-- Brand & Project Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold text-slate-900 tracking-tight">NeuroHand-IoT</h1>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200">Telemedicine Portal</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Rehabilitasi & Pemulihan Motorik Pasca-Stroke</p>
+        </div>
+      </div>
+
+      <!-- Patient & Device Metadata -->
+      <div class="hidden md:flex items-center gap-6 text-xs text-slate-600 border-x border-slate-200 px-6">
+        <div>
+          <span class="text-slate-400 block font-mono text-[10px] uppercase tracking-wider">Pasien</span>
+          <span class="font-semibold text-slate-900 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            Pasien #01 (Tn. Soetrisno / 58 Th)
+          </span>
+        </div>
+        <div>
+          <span class="text-slate-400 block font-mono text-[10px] uppercase tracking-wider">ID Hardware / Device</span>
+          <span class="font-mono font-medium text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+            ESP32-NH-01
+          </span>
+        </div>
+        <div>
+          <span class="text-slate-400 block font-mono text-[10px] uppercase tracking-wider">Sesi Terapi</span>
+          <span id="sessionTimer" class="font-mono font-semibold text-slate-800">00:00:00</span>
+        </div>
+      </div>
+
+      <!-- MQTT Broker Status & Controls -->
+      <div class="flex items-center gap-3">
+        <div id="connectionBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold bg-rose-50 border-rose-200 text-rose-700 transition-all">
+          <span id="statusIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+          <span id="statusText">DISCONNECTED</span>
+        </div>
+
+        <button id="btnReconnect" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors border border-slate-200 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Hubungkan
+        </button>
+
+        <button id="btnSoundToggle" title="Audio Alarm Spastisitas" class="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600">
+          <svg id="iconSoundOn" class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="iconSoundOff" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Spasticity Alert Banner (Hidden by default, shown when spasticity is detected) -->
+    <div id="spasticityEmergencyBanner" class="hidden rounded-xl border border-rose-300 bg-rose-500/10 p-4 transition-all">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-600/30">
+            <svg class="w-6 h-6 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-rose-800 uppercase tracking-wide">Peringatan Klinis: Spastisitas / Kejang Otot Terdeteksi!</h2>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white uppercase">Critical Safety State</span>
+            </div>
+            <p class="text-xs text-rose-700 mt-0.5">
+              Lonjakan sinyal sEMG abnormal disertai tahanan fleksi yang tinggi terdeteksi pada ekstremitas pasien. Hentikan stimulasi paksa dan lakukan relaksasi sendi.
+            </p>
+          </div>
+        </div>
+        <button id="btnDismissAlarm" class="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-white hover:bg-rose-50 border border-rose-200 rounded-lg shadow-sm">
+          Acknowledge / Reset Alarm
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Telemetry Metric Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      
+      <!-- Card 1: sEMG Signal Strength -->
+      <div class="glass-card rounded-2xl p-5 relative overflow-hidden transition-all duration-300 hover:shadow-lg">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase tracking-wider">
+              <span>Sinyal Bioelektrik Otot</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 mt-0.5">sEMG Signal Strength</h3>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-mono text-xs font-bold">
+            sEMG
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-baseline gap-2">
+          <span id="metricSemgValue" class="text-4xl font-extrabold font-mono tabular-nums text-slate-900">0</span>
+          <span class="text-xs font-semibold font-mono text-slate-400 uppercase">Raw / 4095 ADC</span>
+        </div>
+
+        <!-- Equivalent Voltage Estimation & Progress Bar -->
+        <div class="mt-3">
+          <div class="flex justify-between text-xs text-slate-500 mb-1">
+            <span>Estimasi Tegangan: <strong id="metricSemgVoltage" class="font-mono text-slate-700">0.00 mV</strong></span>
+            <span id="semgLevelLabel" class="font-semibold text-emerald-600">Otot Rileks</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+            <div id="semgProgressBar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+          <span>Baseline: ~150-500</span>
+          <span>Spike Threshold: &gt; 2500</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Flex Angle / Artikulasi Sendi -->
+      <div class="glass-card rounded-2xl p-5 relative overflow-hidden transition-all duration-300 hover:shadow-lg">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase tracking-wider">
+              <span>Sudut Artikulasi Jari</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 mt-0.5">Flex Angle (ROM)</h3>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center font-mono text-xs font-bold">
+            ROM
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-baseline gap-2">
+          <span id="metricFlexValue" class="text-4xl font-extrabold font-mono tabular-nums text-slate-900">0</span>
+          <span class="text-lg font-bold font-mono text-slate-500">°</span>
+          <span class="text-xs font-medium text-slate-400 ml-1">Rentang Gerak (0° - 180°)</span>
+        </div>
+
+        <!-- Articulation bar & posture indicator -->
+        <div class="mt-3">
+          <div class="flex justify-between text-xs text-slate-500 mb-1">
+            <span>Postur Jari: <strong id="fingerPostureLabel" class="text-slate-700 font-medium">Ekstensi Penuh (Lurus)</strong></span>
+            <span id="metricFlexPercent" class="font-mono text-teal-600 font-semibold">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+            <div id="flexProgressBar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+          <span>0°: Ekstensi Total</span>
+          <span>90°: Setengah</span>
+          <span>180°: Fleksi Penuh</span>
+        </div>
+      </div>
+
+      <!-- Card 3: System Status & Safety State -->
+      <div id="cardSafetyState" class="glass-card rounded-2xl p-5 relative overflow-hidden transition-all duration-300 hover:shadow-lg border-slate-200">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase tracking-wider">
+              <span>Keamanan & Proteksi Pasien</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 mt-0.5">System & Safety State</h3>
+          </div>
+          <div id="safetyIconContainer" class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-mono text-xs font-bold transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center gap-3">
+          <div id="safetyBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-sm bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-sm transition-all">
+            <span id="safetyStateDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span id="safetyStateText">NORMAL</span>
+          </div>
+          <span id="spasticityCountBadge" class="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200">
+            0 Insiden Spasme
+          </span>
+        </div>
+
+        <p id="safetyDescription" class="mt-3 text-xs text-slate-600 line-clamp-2">
+          Kondisi neuromuskular stabil. Tonus otot dalam batas aman fisiologis pemulihan stroke.
+        </p>
+
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Mode Proteksi Aktif</span>
+          <span class="font-mono text-slate-700 font-medium">Batas Spasme: 2800 ADC</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Visualizer & Real-Time Chart Dual Section -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- Left Column: Hand Bio-Feedback Visualizer -->
+      <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Visualisasi Bio-Feedback Tangan</h3>
+              <p class="text-xs text-slate-500">Representasi Gerak Artikulasi Pasien</p>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">2D Kinematik</span>
+          </div>
+
+          <!-- Hand SVG Kinematic Simulation -->
+          <div class="relative flex items-center justify-center py-6">
+            <svg class="w-52 h-52 text-slate-700 transition-all duration-300" viewBox="0 0 200 200" fill="none">
+              <!-- Palm base -->
+              <rect x="75" y="110" width="50" height="60" rx="12" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+              <!-- Wrist -->
+              <rect x="85" y="170" width="30" height="24" rx="4" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+              
+              <!-- Thumb -->
+              <path d="M75 130 C 55 125, 45 105, 55 90" stroke="#0EA5E9" stroke-width="8" stroke-linecap="round"/>
+
+              <!-- Index finger with dynamic flexion rotation -->
+              <g id="visualFingerGroup" style="transform-origin: 95px 110px; transition: transform 0.25s ease-out;">
+                <!-- Proximal phalanx -->
+                <line x1="95" y1="110" x2="95" y2="65" stroke="#0284C7" stroke-width="8" stroke-linecap="round" />
+                <!-- Middle phalanx -->
+                <line x1="95" y1="65" x2="95" y2="35" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" />
+                <!-- Joint dots -->
+                <circle cx="95" cy="110" r="4" fill="#0369A1" />
+                <circle cx="95" cy="65" r="3.5" fill="#0369A1" />
+                <circle cx="95" cy="35" r="3" fill="#0369A1" />
+              </g>
+
+              <!-- Middle, Ring, Pinky reference lines -->
+              <line x1="110" y1="110" x2="110" y2="45" stroke="#94A3B8" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 3"/>
+              <line x1="120" y1="112" x2="120" y2="55" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 3"/>
+              <line x1="130" y1="115" x2="130" y2="70" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 3"/>
+
+              <!-- Joint Angle Arc overlay -->
+              <circle cx="95" cy="110" r="28" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 4" fill="none" />
+            </svg>
+
+            <!-- Angle badge overlay -->
+            <div class="absolute bottom-2 right-4 bg-white/90 backdrop-blur px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-mono font-semibold text-slate-700 shadow-sm">
+              Sudut: <span id="visualAngleText" class="text-teal-600 font-bold">0°</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Muscle Activity Gauge Bar -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+          <div class="flex justify-between items-center text-xs mb-1.5">
+            <span class="font-medium text-slate-700">Aktivitas Motorik Otot Ekstensor</span>
+            <span id="muscleActivityPct" class="font-mono text-sky-600 font-bold">12%</span>
+          </div>
+          <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+            <div id="muscleActivityBar" class="bg-sky-500 h-full rounded-full transition-all duration-300" style="width: 12%"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+            <span>Hipotoni</span>
+            <span>Normotoni</span>
+            <span>Hipertoni (Spasme)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Real-Time Chart.js Multi-Axis Dynamic Graph -->
+      <div class="glass-card rounded-2xl p-5 lg:col-span-2 flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Grafik Telemetri Real-Time</h3>
+            <p class="text-xs text-slate-500">Korelasi Sinyal sEMG (mV/Raw) vs Sudut Artikulasi Sendi (°)</p>
+          </div>
+          
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-4 text-xs font-medium">
+              <span class="flex items-center gap-1.5 text-sky-600">
+                <span class="w-3 h-1 bg-sky-500 rounded"></span> sEMG (Raw ADC)
+              </span>
+              <span class="flex items-center gap-1.5 text-teal-600">
+                <span class="w-3 h-1 bg-teal-500 rounded"></span> Sudut Flex (°)
+              </span>
+            </div>
+
+            <!-- Time range indicator -->
+            <span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+              Jendela: 40 Detik
+            </span>
+          </div>
+        </div>
+
+        <!-- Chart Container -->
+        <div class="relative w-full h-[280px] mt-2">
+          <canvas id="telemetryChart"></canvas>
+        </div>
+
+        <div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Sinkronisasi Data MQTT: <span id="telemetryRate" class="font-mono font-semibold text-slate-700">1.0 Hz</span></span>
+          </div>
+          <div class="flex items-center gap-3 font-mono text-[11px]">
+            <span>Peak sEMG: <strong id="statPeakSemg" class="text-slate-800">0</strong></span>
+            <span>·</span>
+            <span>Avg ROM: <strong id="statAvgFlex" class="text-slate-800">0°</strong></span>
+            <span>·</span>
+            <span>Total Paket: <strong id="statTotalPackets" class="text-slate-800">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Medical Event Log Table (Riwayat Telemetri) -->
+    <section class="glass-card rounded-2xl p-5">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-bold text-slate-900">Log Riwayat Telemetri Klinis</h3>
+            <span id="logCounterBadge" class="text-xs font-mono bg-sky-100 text-sky-800 px-2 py-0.5 rounded font-semibold">0 Entri</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Catatan rekam medis real-time incoming data JSON dari perangkat Wokwi/ESP32.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Filter buttons -->
+          <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs">
+            <button id="filterAll" class="px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm transition-all">Semua</button>
+            <button id="filterSpasticity" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition-all">Spastisitas Saja</button>
+          </div>
+
+          <button id="btnExportCsv" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-sm flex items-center gap-1.5 transition-colors">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export CSV
+          </button>
+
+          <button id="btnClearLogs" class="px-3 py-1.5 text-xs font-medium text-rose-600 bg-white hover:bg-rose-50 border border-rose-200 rounded-lg shadow-sm transition-colors">
+            Hapus Log
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Container -->
+      <div class="overflow-x-auto custom-scrollbar max-h-80 mt-4 border border-slate-200/80 rounded-xl">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-100/80 sticky top-0 z-10 backdrop-blur border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+            <tr>
+              <th class="py-2.5 px-3">Waktu (WIB)</th>
+              <th class="py-2.5 px-3">Sensor sEMG (Raw ADC)</th>
+              <th class="py-2.5 px-3">Estimasi Tegangan</th>
+              <th class="py-2.5 px-3">Sudut Flex</th>
+              <th class="py-2.5 px-3">Status Keselamatan</th>
+              <th class="py-2.5 px-3">Catatan Klinis</th>
+            </tr>
+          </thead>
+          <tbody id="telemetryLogBody" class="divide-y divide-slate-100 font-mono">
+            <!-- Initial empty state row -->
+            <tr id="emptyTableRow" class="text-slate-400 font-sans text-center">
+              <td colspan="6" class="py-8">
+                <div class="flex flex-col items-center justify-center">
+                  <svg class="w-8 h-8 text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <p class="text-xs text-slate-500 font-medium">Menunggu paket data telemetri pertama dari broker MQTT...</p>
+                  <p class="text-[11px] text-slate-400 mt-1">Topic: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">neurohand/telemetry/patient01</code></p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Embedded Wokwi Testing & Configuration Tools Panel -->
+    <section class="glass-card rounded-2xl p-5 border-slate-200/90">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <span>Pusat Integrasi & Pengujian Wokwi IoT</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Siap Pakai</span>
+          </h3>
+          <p class="text-xs text-slate-500">Konfigurasi parameter broker, simulator virtual mandiri, dan sampel kode ESP32 Wokwi.</p>
+        </div>
+
+        <button id="btnToggleSettings" class="text-xs font-medium text-sky-600 hover:text-sky-700 flex items-center gap-1">
+          <span id="settingsToggleText">Tampilkan Detail & Generator Wokwi</span>
+          <svg id="settingsArrow" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="settingsPanel" class="mt-4 space-y-4 hidden">
+        <!-- MQTT Broker Configuration Form -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Host Broker</label>
+            <input type="text" id="cfgBrokerHost" value="broker.hivemq.com" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Port WebSocket</label>
+            <input type="number" id="cfgBrokerPort" value="8000" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <p class="text-[10px] text-slate-400 mt-0.5">8000 (WS non-SSL) / 8884 (WSS SSL)</p>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Topic Telemetri</label>
+            <input type="text" id="cfgTopic" value="neurohand/telemetry/patient01" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div class="flex items-end">
+            <button id="btnApplyConfig" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-medium py-1.5 px-3 rounded-lg transition-colors shadow-sm">
+              Terapkan & Hubungkan Ulang
+            </button>
+          </div>
+        </div>
+
+        <!-- Virtual Simulator & Quick Test Injector -->
+        <div class="p-4 rounded-xl border border-sky-100 bg-sky-50/60 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div>
+            <h4 class="text-xs font-bold text-sky-900 uppercase tracking-wide">Simulator Telemetri Bawaan (Uji Coba Cepat Tanpa Hardware)</h4>
+            <p class="text-xs text-sky-700 mt-0.5">
+              Jika hardware ESP32 fisik / Wokwi belum aktif, Anda dapat menjalankan generator sinyal realistis untuk melihat pergerakan grafik dan respons alarm.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnSimulateNormal" class="px-3 py-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg shadow-sm transition-colors">
+              Mulai Simulator Normal
+            </button>
+            <button id="btnTriggerSpasticity" class="px-3 py-1.5 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-lg shadow-sm transition-colors flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Triger Spastisitas
+            </button>
+          </div>
+        </div>
+
+        <!-- Sample JSON Payload & Wokwi Arduino Code -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-900 rounded-xl p-4 text-slate-100">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-mono text-slate-400">Format Payload JSON Wokwi / ESP32</span>
+              <button id="btnCopyJsonFormat" class="text-[11px] text-sky-400 hover:text-sky-300">Salin JSON</button>
+            </div>
+            <pre id="codePayloadSample" class="text-xs font-mono text-emerald-400 bg-slate-950 p-2.5 rounded-lg overflow-x-auto">{
+  "patient_id": "patient01",
+  "semg": 1840,
+  "flex_angle": 74.5,
+  "status": "NORMAL",
+  "timestamp": 1741584000
+}</pre>
+          </div>
+
+          <div class="bg-slate-900 rounded-xl p-4 text-slate-100">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-mono text-slate-400">Cuplikan Kode Arduino ESP32 (PubSubClient)</span>
+              <button id="btnCopyArduinoCode" class="text-[11px] text-sky-400 hover:text-sky-300">Salin Kode</button>
+            </div>
+            <pre class="text-[11px] font-mono text-sky-300 bg-slate-950 p-2.5 rounded-lg overflow-x-auto max-h-32">// Contoh kirim telemetri via ESP32:
+char payload[150];
+snprintf(payload, sizeof(payload), 
+  "{\"patient_id\":\"patient01\",\"semg\":%d,\"flex_angle\":%.1f,\"status\":\"%s\"}",
+  rawSemg, flexAngle, (rawSemg > 2800 ? "SPASTICITY DETECTED" : "NORMAL")
+);
+mqttClient.publish("neurohand/telemetry/patient01", payload);</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-700">NeuroHand-IoT Project</span>
+        <span>·</span>
+        <span>Sistem Tele-Rehabilitasi Pasca-Stroke Terintegrasi Wokwi</span>
+      </div>
+      <div class="text-[11px] text-slate-400">
+        Broker: <span id="footerBrokerLabel" class="font-mono text-slate-600">broker.hivemq.com:8000</span> | Topik: <span id="footerTopicLabel" class="font-mono text-slate-600">neurohand/telemetry/patient01</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      // Configuration State
+      let mqttClient = null;
+      let isConnected = false;
+      let soundEnabled = true;
+      let currentFilter = 'all'; // 'all' or 'spasticity'
+      let simulatorInterval = null;
+      let isSimulatorRunning = false;
+      
+      // Clinical Statistics
+      let peakSemg = 0;
+      let totalFlexSum = 0;
+      let totalPackets = 0;
+      let spasticityIncidentCount = 0;
+      const sessionStartTime = Date.now();
+
+      // Audio Context for Medical Alarm Alert
+      let audioCtx = null;
+      function playSpasticityAlarm() {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          
+          // Two-tone medical frequency warning
+          const osc1 = audioCtx.createOscillator();
+          const gain1 = audioCtx.createGain();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(880, now); // A5
+          osc1.frequency.setValueAtTime(1174.66, now + 0.15); // D6
+          gain1.gain.setValueAtTime(0.18, now);
+          gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+          osc1.connect(gain1);
+          gain1.connect(audioCtx.destination);
+          osc1.start(now);
+          osc1.stop(now + 0.35);
+        } catch (e) {
+          console.warn('Audio alarm playback not permitted or supported yet:', e);
+        }
+      }
+
+      // DOM Elements
+      const connectionBadge = document.getElementById('connectionBadge');
+      const statusIndicatorDot = document.getElementById('statusIndicatorDot');
+      const statusText = document.getElementById('statusText');
+      const btnReconnect = document.getElementById('btnReconnect');
+      const btnSoundToggle = document.getElementById('btnSoundToggle');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+      const sessionTimer = document.getElementById('sessionTimer');
+
+      const metricSemgValue = document.getElementById('metricSemgValue');
+      const metricSemgVoltage = document.getElementById('metricSemgVoltage');
+      const semgLevelLabel = document.getElementById('semgLevelLabel');
+      const semgProgressBar = document.getElementById('semgProgressBar');
+
+      const metricFlexValue = document.getElementById('metricFlexValue');
+      const metricFlexPercent = document.getElementById('metricFlexPercent');
+      const fingerPostureLabel = document.getElementById('fingerPostureLabel');
+      const flexProgressBar = document.getElementById('flexProgressBar');
+
+      const cardSafetyState = document.getElementById('cardSafetyState');
+      const safetyBadge = document.getElementById('safetyBadge');
+      const safetyStateDot = document.getElementById('safetyStateDot');
+      const safetyStateText = document.getElementById('safetyStateText');
+      const safetyDescription = document.getElementById('safetyDescription');
+      const safetyIconContainer = document.getElementById('safetyIconContainer');
+      const spasticityCountBadge = document.getElementById('spasticityCountBadge');
+      const spasticityEmergencyBanner = document.getElementById('spasticityEmergencyBanner');
+      const btnDismissAlarm = document.getElementById('btnDismissAlarm');
+
+      const visualFingerGroup = document.getElementById('visualFingerGroup');
+      const visualAngleText = document.getElementById('visualAngleText');
+      const muscleActivityPct = document.getElementById('muscleActivityPct');
+      const muscleActivityBar = document.getElementById('muscleActivityBar');
+
+      const telemetryLogBody = document.getElementById('telemetryLogBody');
+      const emptyTableRow = document.getElementById('emptyTableRow');
+      const logCounterBadge = document.getElementById('logCounterBadge');
+      const filterAll = document.getElementById('filterAll');
+      const filterSpasticity = document.getElementById('filterSpasticity');
+      const btnExportCsv = document.getElementById('btnExportCsv');
+      const btnClearLogs = document.getElementById('btnClearLogs');
+
+      const statPeakSemg = document.getElementById('statPeakSemg');
+      const statAvgFlex = document.getElementById('statAvgFlex');
+      const statTotalPackets = document.getElementById('statTotalPackets');
+      const telemetryRate = document.getElementById('telemetryRate');
+
+      const btnToggleSettings = document.getElementById('btnToggleSettings');
+      const settingsPanel = document.getElementById('settingsPanel');
+      const settingsArrow = document.getElementById('settingsArrow');
+      const settingsToggleText = document.getElementById('settingsToggleText');
+
+      const cfgBrokerHost = document.getElementById('cfgBrokerHost');
+      const cfgBrokerPort = document.getElementById('cfgBrokerPort');
+      const cfgTopic = document.getElementById('cfgTopic');
+      const btnApplyConfig = document.getElementById('btnApplyConfig');
+      const footerBrokerLabel = document.getElementById('footerBrokerLabel');
+      const footerTopicLabel = document.getElementById('footerTopicLabel');
+
+      const btnSimulateNormal = document.getElementById('btnSimulateNormal');
+      const btnTriggerSpasticity = document.getElementById('btnTriggerSpasticity');
+      const btnCopyJsonFormat = document.getElementById('btnCopyJsonFormat');
+      const btnCopyArduinoCode = document.getElementById('btnCopyArduinoCode');
+
+      // Initialize Chart.js
+      const ctx = document.getElementById('telemetryChart').getContext('2d');
+      const maxDataPoints = 35;
+      const chartLabels = [];
+      const semgData = [];
+      const flexData = [];
+
+      for (let i = 0; i < maxDataPoints; i++) {
+        chartLabels.push('');
+        semgData.push(0);
+        flexData.push(0);
+      }
+
+      const telemetryChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: chartLabels,
+          datasets: [
+            {
+              label: 'sEMG Signal (Raw ADC)',
+              data: semgData,
+              borderColor: '#0284C7',
+              backgroundColor: 'rgba(2, 132, 199, 0.08)',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.35,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              yAxisID: 'ySemg',
+            },
+            {
+              label: 'Flex Angle (°)',
+              data: flexData,
+              borderColor: '#0D9488',
+              backgroundColor: 'rgba(13, 148, 136, 0.05)',
+              borderWidth: 2,
+              fill: false,
+              tension: 0.35,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              yAxisID: 'yFlex',
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 300 },
+          interaction: {
+            mode: 'index',
+            intersect: false,
+          },
+          plugins: {
+            legend: {
+              display: false,
+            },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.9)',
+              titleFont: { family: 'ui-monospace, monospace', size: 11 },
+              bodyFont: { family: 'ui-monospace, monospace', size: 12 },
+              padding: 10,
+              cornerRadius: 8,
+            }
+          },
+          scales: {
+            x: {
+              display: false,
+              grid: { display: false }
+            },
+            ySemg: {
+              type: 'linear',
+              display: true,
+              position: 'left',
+              min: 0,
+              max: 4095,
+              grid: {
+                color: 'rgba(226, 232, 240, 0.6)',
+              },
+              ticks: {
+                color: '#0284C7',
+                font: { family: 'ui-monospace, monospace', size: 10 },
+                stepSize: 1000,
+                callback: function(val) { return val; }
+              },
+              title: {
+                display: true,
+                text: 'sEMG (0-4095)',
+                color: '#0284C7',
+                font: { size: 10, weight: 'bold' }
+              }
+            },
+            yFlex: {
+              type: 'linear',
+              display: true,
+              position: 'right',
+              min: 0,
+              max: 180,
+              grid: {
+                drawOnChartArea: false,
+              },
+              ticks: {
+                color: '#0D9488',
+                font: { family: 'ui-monospace, monospace', size: 10 },
+                stepSize: 45,
+                callback: function(val) { return val + '°'; }
+              },
+              title: {
+                display: true,
+                text: 'Flex (°)',
+                color: '#0D9488',
+                font: { size: 10, weight: 'bold' }
+              }
+            }
+          }
+        }
+      });
+
+      // Session Timer Updater
+      setInterval(function () {
+        const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+        const hrs = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+        const secs = String(elapsed % 60).padStart(2, '0');
+        sessionTimer.textContent = `${hrs}:${mins}:${secs}`;
+      }, 1000);
+
+      // MQTT Connection Management
+      function updateConnectionStatus(connected, message) {
+        isConnected = connected;
+        if (connected) {
+          connectionBadge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold bg-emerald-50 border-emerald-300 text-emerald-800 transition-all';
+          statusIndicatorDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+          statusText.textContent = 'CONNECTED';
+          btnReconnect.textContent = 'Terhubung';
+          btnReconnect.className = 'px-3 py-1.5 text-xs font-medium bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-lg transition-colors border border-emerald-300 flex items-center gap-1.5';
+        } else {
+          connectionBadge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold bg-rose-50 border-rose-200 text-rose-700 transition-all';
+          statusIndicatorDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+          statusText.textContent = message || 'DISCONNECTED';
+          btnReconnect.textContent = 'Hubungkan Ulang';
+          btnReconnect.className = 'px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors border border-slate-200 flex items-center gap-1.5';
+        }
+      }
+
+      function connectMqtt() {
+        const host = cfgBrokerHost.value.trim() || 'broker.hivemq.com';
+        let port = parseInt(cfgBrokerPort.value.trim(), 10) || 8000;
+        const topic = cfgTopic.value.trim() || 'neurohand/telemetry/patient01';
+
+        // Auto-switch to WSS (8884) if running on HTTPS to prevent Mixed Content security block
+        const isHttps = window.location.protocol === 'https:';
+        if (isHttps && port === 8000) {
+          port = 8884;
+          cfgBrokerPort.value = '8884';
+        }
+
+        const clientId = 'neurohand_web_' + Math.random().toString(16).substring(2, 10);
+        updateConnectionStatus(false, 'CONNECTING...');
+
+        footerBrokerLabel.textContent = `${host}:${port}`;
+        footerTopicLabel.textContent = topic;
+
+        if (mqttClient) {
+          try {
+            mqttClient.disconnect();
+          } catch (e) {}
+        }
+
+        // Paho MQTT Client Initialization
+        // Paho.MQTT.Client(host, port, path, clientId)
+        mqttClient = new Paho.MQTT.Client(host, Number(port), '/mqtt', clientId);
+
+        mqttClient.onConnectionLost = function (responseObject) {
+          console.warn('MQTT Connection Lost:', responseObject.errorMessage);
+          updateConnectionStatus(false, 'DISCONNECTED');
+        };
+
+        mqttClient.onMessageArrived = function (message) {
+          try {
+            const payloadStr = message.payloadString;
+            const data = JSON.parse(payloadStr);
+            processIncomingTelemetry(data);
+          } catch (err) {
+            console.error('Failed to parse incoming MQTT payload:', err, message.payloadString);
+          }
+        };
+
+        const connectOptions = {
+          timeout: 5,
+          useSSL: isHttps || port === 8884 || port === 8084,
+          cleanSession: true,
+          onSuccess: function () {
+            console.log('MQTT Connected successfully to', host, port);
+            updateConnectionStatus(true);
+            mqttClient.subscribe(topic, { qos: 0 });
+          },
+          onFailure: function (err) {
+            console.error('MQTT Connection Failed:', err);
+            updateConnectionStatus(false, 'CONN ERROR');
+          }
+        };
+
+        try {
+          mqttClient.connect(connectOptions);
+        } catch (e) {
+          console.error('Error initiating MQTT client connect:', e);
+          updateConnectionStatus(false, 'ERROR');
+        }
+      }
+
+      // Process and render incoming telemetry data
+      const telemetryLogs = [];
+      let lastPacketTime = Date.now();
+
+      function processIncomingTelemetry(data) {
+        totalPackets++;
+        const now = new Date();
+        const timestampStr = now.toLocaleTimeString('id-ID', { hour12: false }) + '.' + String(now.getMilliseconds()).padStart(3, '0');
+
+        // Extract and normalize values
+        const rawSemg = Math.max(0, Math.min(4095, Math.round(Number(data.semg || data.sEMG || 0))));
+        const flexAngle = Math.max(0, Math.min(180, parseFloat(Number(data.flex_angle || data.flex || 0).toFixed(1))));
+        let status = (data.status || 'NORMAL').toUpperCase();
+
+        // Safety verification logic
+        if (rawSemg >= 2800 || status.includes('SPASTICITY')) {
+          status = 'SPASTICITY DETECTED';
+        }
+
+        // Statistics calculation
+        if (rawSemg > peakSemg) peakSemg = rawSemg;
+        totalFlexSum += flexAngle;
+        const avgFlex = (totalFlexSum / totalPackets).toFixed(1);
+
+        statPeakSemg.textContent = peakSemg;
+        statAvgFlex.textContent = avgFlex + '°';
+        statTotalPackets.textContent = totalPackets;
+
+        // Calculate data arrival rate
+        const deltaMs = Date.now() - lastPacketTime;
+        lastPacketTime = Date.now();
+        if (deltaMs > 0) {
+          const hz = (1000 / deltaMs).toFixed(1);
+          telemetryRate.textContent = hz + ' Hz';
+        }
+
+        // 1. Update Card 1: sEMG Signal Strength
+        metricSemgValue.textContent = rawSemg;
+        // Estimated sEMG mV (assumes 3.3V ADC full range: 0-3300 mV)
+        const voltageMv = ((rawSemg / 4095) * 3300).toFixed(1);
+        metricSemgVoltage.textContent = voltageMv + ' mV';
+
+        const semgPct = Math.min(100, (rawSemg / 4095) * 100);
+        semgProgressBar.style.width = semgPct + '%';
+
+        if (rawSemg < 800) {
+          semgLevelLabel.textContent = 'Otot Rileks / Basal';
+          semgLevelLabel.className = 'font-semibold text-emerald-600';
+          semgProgressBar.className = 'h-full bg-gradient-to-r from-emerald-400 to-sky-500 rounded-full transition-all duration-300';
+        } else if (rawSemg < 2500) {
+          semgLevelLabel.textContent = 'Kontraksi Fisiologis Aktif';
+          semgLevelLabel.className = 'font-semibold text-sky-600';
+          semgProgressBar.className = 'h-full bg-gradient-to-r from-sky-500 to-indigo-600 rounded-full transition-all duration-300';
+        } else {
+          semgLevelLabel.textContent = 'Spike / Hiper-Eksitasi!';
+          semgLevelLabel.className = 'font-semibold text-rose-600 animate-pulse';
+          semgProgressBar.className = 'h-full bg-gradient-to-r from-amber-500 to-rose-600 rounded-full transition-all duration-300';
+        }
+
+        // 2. Update Card 2: Flex Angle / Artikulasi Sendi
+        metricFlexValue.textContent = flexAngle;
+        const flexPct = Math.round((flexAngle / 180) * 100);
+        metricFlexPercent.textContent = flexPct + '%';
+        flexProgressBar.style.width = flexPct + '%';
+
+        if (flexAngle < 30) {
+          fingerPostureLabel.textContent = 'Ekstensi Penuh (Lurus)';
+        } else if (flexAngle < 90) {
+          fingerPostureLabel.textContent = 'Fleksi Parsial Rendah';
+        } else if (flexAngle < 140) {
+          fingerPostureLabel.textContent = 'Fleksi Fungsional Sendi';
+        } else {
+          fingerPostureLabel.textContent = 'Fleksi Penuh (Mengepal)';
+        }
+
+        // Kinematic Visualizer Hand Rotation
+        // Rotate visual finger based on flexAngle (0 to 180 degrees)
+        // In SVG coordinates, rotate from 0 deg (straight) to 90+ deg (curled)
+        const visualDeg = (flexAngle / 180) * 85; 
+        visualFingerGroup.style.transform = `rotate(${visualDeg}deg)`;
+        visualAngleText.textContent = flexAngle + '°';
+        
+        muscleActivityPct.textContent = Math.round(semgPct) + '%';
+        muscleActivityBar.style.width = Math.min(100, Math.max(8, semgPct)) + '%';
+        if (semgPct > 65) {
+          muscleActivityBar.className = 'bg-rose-500 h-full rounded-full transition-all duration-300';
+        } else {
+          muscleActivityBar.className = 'bg-sky-500 h-full rounded-full transition-all duration-300';
+        }
+
+        // 3. Update Card 3: System Status & Safety State
+        const isSpasticity = status === 'SPASTICITY DETECTED';
+
+        if (isSpasticity) {
+          spasticityIncidentCount++;
+          spasticityCountBadge.textContent = `${spasticityIncidentCount} Insiden Spasme`;
+          spasticityCountBadge.className = 'text-xs font-mono font-bold text-rose-700 bg-rose-100 px-2 py-1 rounded border border-rose-300';
+
+          // Visual Warning Alert
+          safetyBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-sm bg-rose-600 text-white shadow-lg shadow-rose-600/30 spasticity-alarm transition-all';
+          safetyStateDot.className = 'w-2.5 h-2.5 rounded-full bg-white animate-ping';
+          safetyStateText.textContent = 'SPASTICITY DETECTED';
+          safetyDescription.textContent = 'Peringatan: Spastisitas paroksismal / kejang otot involunter terdeteksi. Sistem telemetri merekomendasikan pelemasan segera.';
+          safetyIconContainer.className = 'w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-mono text-xs font-bold transition-colors';
+          cardSafetyState.classList.add('border-rose-400', 'bg-rose-50/40');
+
+          spasticityEmergencyBanner.classList.remove('hidden');
+
+          // Audio Alert Trigger
+          playSpasticityAlarm();
+        } else {
+          safetyBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-bold text-sm bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-sm transition-all';
+          safetyStateDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+          safetyStateText.textContent = 'NORMAL';
+          safetyDescription.textContent = 'Kondisi neuromuskular stabil. Tonus otot dalam batas aman fisiologis pemulihan stroke.';
+          safetyIconContainer.className = 'w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-mono text-xs font-bold transition-colors';
+          cardSafetyState.classList.remove('border-rose-400', 'bg-rose-50/40');
+        }
+
+        // 4. Update Chart.js Rolling Dynamic Graph
+        telemetryChart.data.labels.shift();
+        telemetryChart.data.labels.push(timestampStr);
+        telemetryChart.data.datasets[0].data.shift();
+        telemetryChart.data.datasets[0].data.push(rawSemg);
+        telemetryChart.data.datasets[1].data.shift();
+        telemetryChart.data.datasets[1].data.push(flexAngle);
+        telemetryChart.update('none'); // Update smoothly without full animation glitch
+
+        // 5. Append to Medical Event Log Table
+        appendEventLog({
+          timestamp: timestampStr,
+          semg: rawSemg,
+          voltage: voltageMv,
+          flexAngle: flexAngle,
+          status: status,
+          isSpasticity: isSpasticity,
+          notes: isSpasticity 
+            ? 'Spike tonus abnormal (&gt;2800) terdeteksi. Alarm keselamatan diaktifkan.'
+            : (rawSemg > 1500 ? 'Kontraksi motorik aktif terkontrol.' : 'Fase resting / istirahat stabil.')
+        });
+      }
+
+      // Event Log Table Management
+      function appendEventLog(entry) {
+        telemetryLogs.unshift(entry);
+        if (telemetryLogs.length > 200) telemetryLogs.pop(); // Keep last 200
+
+        logCounterBadge.textContent = `${telemetryLogs.length} Entri`;
+
+        if (emptyTableRow) {
+          emptyTableRow.remove();
+        }
+
+        renderFilteredLogs();
+      }
+
+      function renderFilteredLogs() {
+        const filtered = telemetryLogs.filter(log => {
+          if (currentFilter === 'spasticity') return log.isSpasticity;
+          return true;
+        });
+
+        telemetryLogBody.innerHTML = '';
+
+        if (filtered.length === 0) {
+          telemetryLogBody.innerHTML = `
+            <tr class="text-slate-400 font-sans text-center">
+              <td colspan="6" class="py-6">
+                Tidak ada entri log yang cocok dengan filter saat ini.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        // Display up to 50 latest rows for UI responsiveness
+        const toDisplay = filtered.slice(0, 50);
+
+        toDisplay.forEach(item => {
+          const row = document.createElement('tr');
+          if (item.isSpasticity) {
+            // Highlighted in red/rose for muscle spasm as requested
+            row.className = 'bg-rose-100/80 hover:bg-rose-200/80 border-b border-rose-200 text-rose-900 transition-colors font-semibold';
+          } else {
+            row.className = 'hover:bg-slate-50 border-b border-slate-100 text-slate-700 transition-colors';
+          }
+
+          row.innerHTML = `
+            <td class="py-2 px-3 whitespace-nowrap text-slate-500">${item.timestamp}</td>
+            <td class="py-2 px-3 whitespace-nowrap font-bold ${item.isSpasticity ? 'text-rose-700' : 'text-sky-700'}">${item.semg}</td>
+            <td class="py-2 px-3 whitespace-nowrap text-slate-600">${item.voltage} mV</td>
+            <td class="py-2 px-3 whitespace-nowrap font-semibold text-teal-700">${item.flexAngle}°</td>
+            <td class="py-2 px-3 whitespace-nowrap">
+              ${item.isSpasticity 
+                ? '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>SPASTICITY DETECTED</span>'
+                : '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>NORMAL</span>'
+              }
+            </td>
+            <td class="py-2 px-3 font-sans text-xs ${item.isSpasticity ? 'text-rose-800 font-medium' : 'text-slate-500'}">${item.notes}</td>
+          `;
+
+          telemetryLogBody.appendChild(row);
+        });
+      }
+
+      // Filter events
+      filterAll.addEventListener('click', function () {
+        currentFilter = 'all';
+        filterAll.className = 'px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm transition-all';
+        filterSpasticity.className = 'px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition-all';
+        renderFilteredLogs();
+      });
+
+      filterSpasticity.addEventListener('click', function () {
+        currentFilter = 'spasticity';
+        filterSpasticity.className = 'px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm transition-all';
+        filterAll.className = 'px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition-all';
+        renderFilteredLogs();
+      });
+
+      // Clear logs
+      btnClearLogs.addEventListener('click', function () {
+        if (confirm('Bersihkan seluruh riwayat log telemetri pasien saat ini?')) {
+          telemetryLogs.length = 0;
+          logCounterBadge.textContent = '0 Entri';
+          renderFilteredLogs();
+        }
+      });
+
+      // Export CSV
+      btnExportCsv.addEventListener('click', function () {
+        if (telemetryLogs.length === 0) {
+          alert('Tidak ada data telemetri untuk di-export.');
+          return;
+        }
+
+        let csv = 'Timestamp,sEMG_Raw,Estimated_mV,Flex_Angle_Deg,Safety_State,Clinical_Notes\n';
+        telemetryLogs.forEach(row => {
+          csv += `"${row.timestamp}",${row.semg},${row.voltage},${row.flexAngle},"${row.status}","${row.notes.replace(/"/g, '""')}"\n`;
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', `NeuroHand_Telemetry_Log_${Date.now()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+
+      // Sound toggle
+      btnSoundToggle.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          iconSoundOn.classList.remove('hidden');
+          iconSoundOff.classList.add('hidden');
+          btnSoundToggle.title = 'Audio Alarm Spastisitas Aktif';
+        } else {
+          iconSoundOn.classList.add('hidden');
+          iconSoundOff.classList.remove('hidden');
+          btnSoundToggle.title = 'Audio Alarm Dimatikan';
+        }
+      });
+
+      // Dismiss Emergency Banner
+      btnDismissAlarm.addEventListener('click', function () {
+        spasticityEmergencyBanner.classList.add('hidden');
+      });
+
+      // Toggle Wokwi Tools Settings Panel
+      btnToggleSettings.addEventListener('click', function () {
+        const isHidden = settingsPanel.classList.toggle('hidden');
+        settingsArrow.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+        settingsToggleText.textContent = isHidden ? 'Tampilkan Detail & Generator Wokwi' : 'Sembunyikan Panel Wokwi';
+      });
+
+      // Apply Config button
+      btnApplyConfig.addEventListener('click', function () {
+        connectMqtt();
+      });
+      btnReconnect.addEventListener('click', function () {
+        connectMqtt();
+      });
+
+      // Copy Code Helpers
+      btnCopyJsonFormat.addEventListener('click', function () {
+        const json = document.getElementById('codePayloadSample').textContent;
+        navigator.clipboard.writeText(json).then(() => {
+          btnCopyJsonFormat.textContent = 'Tersalin!';
+          setTimeout(() => btnCopyJsonFormat.textContent = 'Salin JSON', 2000);
+        });
+      });
+
+      btnCopyArduinoCode.addEventListener('click', function () {
+        const code = `// NeuroHand-IoT ESP32 MQTT Publisher Example (PubSubClient)
+#include <WiFi.h>
+#include <PubSubClient.h>
+
+const char* ssid = "Wokwi-GUEST";
+const char* password = "";
+const char* mqtt_server = "broker.hivemq.com";
+const int mqtt_port = 1883; // or 8883 for SSL
+
+WiFiClient espClient;
+PubSubClient client(espClient);
+
+const int pinSEMG = 34; // ADC1 channel
+const int pinFlex = 35; // Potentiometer as flex sensor
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) { delay(200); }
+  client.setServer(mqtt_server, mqtt_port);
+}
+
+void loop() {
+  if (!client.connected()) {
+    client.connect("ESP32_NeuroHand_Sender");
+  }
+  
+  int semgRaw = analogRead(pinSEMG); // 0 - 4095
+  int flexRaw = analogRead(pinFlex);
+  float flexAngle = map(flexRaw, 0, 4095, 0, 180);
+
+  bool isSpasticity = (semgRaw > 2800);
+  const char* status = isSpasticity ? "SPASTICITY DETECTED" : "NORMAL";
+
+  char json[150];
+  snprintf(json, sizeof(json),
+    "{\\"patient_id\\":\\"patient01\\",\\"semg\\":%d,\\"flex_angle\\":%.1f,\\"status\\":\\"%s\\"}",
+    semgRaw, flexAngle, status
+  );
+
+  client.publish("neurohand/telemetry/patient01", json);
+  delay(1000);
+}`;
+        navigator.clipboard.writeText(code).then(() => {
+          btnCopyArduinoCode.textContent = 'Tersalin!';
+          setTimeout(() => btnCopyArduinoCode.textContent = 'Salin Kode', 2000);
+        });
+      });
+
+      // Built-in Telemetry Simulator for immediate testing without hardware
+      let simAngle = 20;
+      let angleDirection = 1;
+
+      function startSimulator() {
+        if (isSimulatorRunning) {
+          clearInterval(simulatorInterval);
+          isSimulatorRunning = false;
+          btnSimulateNormal.textContent = 'Mulai Simulator Normal';
+          btnSimulateNormal.className = 'px-3 py-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg shadow-sm transition-colors';
+          return;
+        }
+
+        isSimulatorRunning = true;
+        btnSimulateNormal.textContent = 'Hentikan Simulator';
+        btnSimulateNormal.className = 'px-3 py-1.5 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-lg shadow-sm transition-colors';
+
+        simulatorInterval = setInterval(() => {
+          // Oscillate flex angle realistically
+          simAngle += angleDirection * (4 + Math.random() * 5);
+          if (simAngle >= 140) angleDirection = -1;
+          if (simAngle <= 15) angleDirection = 1;
+
+          // Realistic sEMG with muscle contraction correlation
+          const baseNoise = 200 + Math.random() * 250;
+          const contractionBonus = (simAngle / 180) * 1200;
+          const semgVal = Math.round(baseNoise + contractionBonus);
+
+          processIncomingTelemetry({
+            patient_id: 'patient01',
+            semg: semgVal,
+            flex_angle: parseFloat(simAngle.toFixed(1)),
+            status: 'NORMAL'
+          });
+        }, 1000);
+      }
+
+      function triggerSpasticityTest() {
+        // Instant simulated spasm event
+        processIncomingTelemetry({
+          patient_id: 'patient01',
+          semg: 3450 + Math.round(Math.random() * 450), // high spike > 2800
+          flex_angle: 155.0,
+          status: 'SPASTICITY DETECTED'
+        });
+      }
+
+      btnSimulateNormal.addEventListener('click', startSimulator);
+      btnTriggerSpasticity.addEventListener('click', triggerSpasticityTest);
+
+      // Start connection on load
+      window.addEventListener('DOMContentLoaded', () => {
+        connectMqtt();
+      });
+      // Fallback in case DOM is already ready
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        connectMqtt();
+      }
+    })();
+  </script>
+</body>
+</html>
