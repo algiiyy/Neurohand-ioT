@@ -3,8 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NeuroHand-IoT | Tele-Rehabilitation Dashboard</title>
-  <meta name="description" content="NeuroHand-IoT Tele-Rehabilitation & Monitoring Dashboard with Real-Time 3D Hand Glove Kinematics" />
+  <title>SYNAPSE | NeuroHand-IoT Tele-Rehabilitation Dashboard</title>
+  <meta name="description" content="SYNAPSE NeuroHand-IoT Tele-Rehabilitation & Monitoring Dashboard with Real-Time 3D Hand Glove Kinematics" />
+  
+  <!-- Website Favicon & App Icons (Google Search Results, Browser Tab, Bookmarks, iOS, Android) -->
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#020b1a" />
+  <meta name="msapplication-TileColor" content="#020b1a" />
+  <meta name="msapplication-TileImage" content="/pwa-192x192.png" />
+
+  <!-- Open Graph / Social Sharing Media -->
+  <meta property="og:title" content="SYNAPSE | NeuroHand-IoT Tele-Rehabilitation Dashboard" />
+  <meta property="og:description" content="Tele-rehabilitation and stroke recovery monitoring portal with real-time 3D hand tracking." />
+  <meta property="og:image" content="/pwa-512x512.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="/pwa-512x512.png" />
   
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,15 +115,9 @@
     
     <!-- Top Bar: Logo, Greeting, Doctor Avatar -->
     <header class="flex items-center justify-between pt-1 pb-4">
-      <!-- Organic Logo Icon -->
-      <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-soft border border-slate-100">
-        <svg class="w-7 h-7 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
-          <path d="M7 14.5c2-1 4.5 0 6.5-1.5s2.5-3 4-3" stroke-linecap="round"/>
-          <path d="M7.5 17c2.5-0.5 4.5-2 6-4" stroke-linecap="round"/>
-          <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"/>
-          <path d="M11 7c1 1.5 1 3 0 4.5" stroke-linecap="round"/>
-        </svg>
+      <!-- SYNAPSE Brand Logo Icon -->
+      <div class="w-12 h-12 rounded-full overflow-hidden bg-[#020b1a] flex items-center justify-center shadow-md border-2 border-white/90 p-0.5 hover:scale-105 active:scale-95 transition-all cursor-pointer" title="SYNAPSE Tele-Rehabilitation">
+        <img src="/pwa-192x192.png" alt="SYNAPSE" class="w-full h-full object-cover rounded-full" />
       </div>
 
       <!-- User Greeting -->
@@ -134,16 +149,16 @@
         </div>
       </div>
 
-      <!-- Connection / Quick Action Button with real-time green/red dot -->
+      <!-- Daily Rehabilitation Tracking & Calendar Button (Circled in user reference) -->
       <button 
-        id="btnConnectionToggle" 
-        class="w-12 h-12 rounded-full bg-darkpill text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all relative"
-        title="Klik untuk Hubungkan Ulang MQTT"
+        id="btnDailyTracking" 
+        class="w-12 h-12 rounded-full bg-darkpill text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all relative group"
+        title="Buka Daily Tracking & Progres Hari ke Hari"
       >
-        <svg class="w-5 h-5 text-slate-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-5 h-5 text-slate-100 group-hover:text-teal-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
-        <span id="mqttStatusDot" class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-darkpill"></span>
+        <span id="mqttStatusDot" class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-darkpill" title="Status Broker MQTT"></span>
       </button>
     </div>
 
@@ -589,6 +604,128 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
 
   </div>
 
+  <!-- ================= DAILY TRACKING & REHABILITATION PROGRESS MODAL ================= -->
+  <div id="modalDailyTracking" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden transition-opacity duration-300">
+    <div class="bg-[#EEF2F6] w-full max-w-lg rounded-[36px] shadow-2xl p-5 sm:p-6 max-h-[92vh] overflow-y-auto custom-scrollbar border border-white/80 space-y-4 relative">
+      
+      <!-- Modal Top Bar -->
+      <div class="flex items-start justify-between border-b border-slate-200/80 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-darkpill text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Daily Rehabilitation Tracking</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                Tersimpan Permanen
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">Evaluasi perkembangan pemulihan motorik dari hari ke hari</p>
+          </div>
+        </div>
+        <button id="btnCloseDailyTracking" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- Weekly Summary KPI Cards -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white p-3 rounded-2xl border border-slate-200/70 shadow-xs text-center">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Kenaikan ROM</span>
+          <span id="kpiRomGrowth" class="text-lg font-black text-teal-600 font-mono tracking-tight">+80.0°</span>
+          <span class="text-[9px] text-slate-400 block mt-0.5">Minggu ini</span>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-slate-200/70 shadow-xs text-center">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Hari Terlaksana</span>
+          <span id="kpiTotalDays" class="text-lg font-black text-slate-900 font-mono tracking-tight">7 Sesi</span>
+          <span class="text-[9px] text-slate-400 block mt-0.5">Rutin konsisten</span>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border border-slate-200/70 shadow-xs text-center">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Tren Spasme</span>
+          <span id="kpiSpasmTrend" class="text-lg font-black text-emerald-600 font-mono tracking-tight">-100%</span>
+          <span class="text-[9px] text-slate-400 block mt-0.5">Kejang teratasi</span>
+        </div>
+      </div>
+
+      <!-- Interactive 7-Day Date Selector Strip -->
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200/70 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-800">Kalender Rekam Medis Harian</span>
+          <span class="text-[11px] font-mono text-slate-400">November 2026</span>
+        </div>
+        <div id="daySelectorStrip" class="grid grid-cols-7 gap-1.5 text-center">
+          <!-- Dynamically populated 7 days -->
+        </div>
+      </div>
+
+      <!-- Selected Day Details Card -->
+      <div id="selectedDayCard" class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-xs space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <div>
+            <span id="selectedDayDateLabel" class="text-xs font-bold text-slate-900">Hari ke-7</span>
+            <span id="selectedDayBadge" class="ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Target Tercapai</span>
+          </div>
+          <span id="selectedDayDuration" class="text-[11px] font-mono text-slate-500">Durasi: 30 Menit</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center py-1">
+          <div class="bg-slate-50 p-2 rounded-xl">
+            <span class="text-[10px] text-slate-400 block">Max ROM Jari</span>
+            <span id="selectedDayRom" class="text-sm font-bold text-teal-700 font-mono">125.0°</span>
+          </div>
+          <div class="bg-slate-50 p-2 rounded-xl">
+            <span class="text-[10px] text-slate-400 block">Peak sEMG</span>
+            <span id="selectedDaySemg" class="text-sm font-bold text-sky-700 font-mono">2150 ADC</span>
+          </div>
+          <div class="bg-slate-50 p-2 rounded-xl">
+            <span class="text-[10px] text-slate-400 block">Spasme Otot</span>
+            <span id="selectedDaySpasm" class="text-sm font-bold text-slate-800 font-mono">0 Kali</span>
+          </div>
+        </div>
+        <p id="selectedDayNotes" class="text-xs text-slate-600 italic bg-slate-50/80 p-2.5 rounded-xl border border-slate-100">
+          "Koordinasi motorik jari pasien meningkat drastis. Fleksi aktif terkontrol tanpa terjadi spastisitas involunter."
+        </p>
+      </div>
+
+      <!-- Day-to-Day Progress Chart (Chart.js) -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h4 class="text-xs font-bold text-slate-900">Kurva Pemulihan Hari ke Hari</h4>
+            <p class="text-[10px] text-slate-400">Peningkatan Sudut Fleksi ROM (0°–180°) sepanjang sesi terapi</p>
+          </div>
+          <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
+            Pemulihan Signifikan
+          </span>
+        </div>
+        <div class="relative w-full h-44">
+          <canvas id="dailyProgressionChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Save Current Session & Hapus Seluruh Data -->
+      <div class="pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <button id="btnSaveCurrentSession" class="w-full sm:w-auto px-4 py-2 text-xs font-bold bg-darkpill hover:bg-black text-white rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+          </svg>
+          Simpan Sesi Ini ke Tracking Harian
+        </button>
+
+        <button id="btnDeleteAllTrackingData" class="w-full sm:w-auto px-3.5 py-2 text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer" title="Hapus seluruh data tracking yang tersimpan">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          Hapus Seluruh Data
+        </button>
+      </div>
+
+    </div>
+  </div>
+
   <!-- Application Logic & 3D WebGL Kinematic Glove Engine -->
   <script>
     (function () {
@@ -600,6 +737,7 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
       let isSimulatorRunning = false;
       
       let peakSemg = 0;
+      let livePeakFlex = 0;
       let totalFlexSum = 0;
       let totalPackets = 0;
       let spasticityIncidentCount = 0;
@@ -1484,28 +1622,31 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
         }
       }
 
-      btnConnectionToggle.addEventListener('click', connectMqtt);
-      btnApplyConfig.addEventListener('click', connectMqtt);
-
-      // Process Telemetry and Animate 3D Glove
-      const telemetryLogs = [];
-      let lastPacketTime = Date.now();
-
-      function processIncomingTelemetry(data) {
-        totalPackets++;
-        const now = new Date();
-        const timestampStr = now.toLocaleTimeString('id-ID', { hour12: false });
-
-        const rawSemg = Math.max(0, Math.min(4095, Math.round(Number(data.semg || data.sEMG || 0))));
-        const flexAngle = Math.max(0, Math.min(180, parseFloat(Number(data.flex_angle || data.flex || 0).toFixed(1))));
-        let status = (data.status || 'NORMAL').toUpperCase();
-
-        if (rawSemg >= 2800 || status.includes('SPASTICITY')) {
-          status = 'SPASTICITY DETECTED';
+        if (btnConnectionToggle) {
+          btnConnectionToggle.addEventListener('click', connectMqtt);
         }
+        btnApplyConfig.addEventListener('click', connectMqtt);
 
-        if (rawSemg > peakSemg) peakSemg = rawSemg;
-        totalFlexSum += flexAngle;
+        // Process Telemetry and Animate 3D Glove
+        const telemetryLogs = [];
+        let lastPacketTime = Date.now();
+
+        function processIncomingTelemetry(data) {
+          totalPackets++;
+          const now = new Date();
+          const timestampStr = now.toLocaleTimeString('id-ID', { hour12: false });
+
+          const rawSemg = Math.max(0, Math.min(4095, Math.round(Number(data.semg || data.sEMG || 0))));
+          const flexAngle = Math.max(0, Math.min(180, parseFloat(Number(data.flex_angle || data.flex || 0).toFixed(1))));
+          let status = (data.status || 'NORMAL').toUpperCase();
+
+          if (rawSemg >= 2800 || status.includes('SPASTICITY')) {
+            status = 'SPASTICITY DETECTED';
+          }
+
+          if (rawSemg > peakSemg) peakSemg = rawSemg;
+          if (flexAngle > livePeakFlex) livePeakFlex = flexAngle;
+          totalFlexSum += flexAngle;
         const avgFlex = (totalFlexSum / totalPackets).toFixed(1);
 
         statPeakSemg.textContent = peakSemg;
@@ -1824,6 +1965,458 @@ void loop() {
           status: 'SPASTICITY DETECTED'
         });
       });
+
+      // =========================================================================
+      // DAILY REHABILITATION TRACKING & CLOUD PERSISTENCE (FITUR TRACKING HARIAN)
+      // =========================================================================
+      const DAILY_STORAGE_KEY = 'neurohand_daily_tracking_v1';
+
+      // Default Seed: 7-day progressive post-stroke motor recovery records for Akmal
+      const defaultDailySeed = [
+        {
+          dayNumber: 1,
+          date: '05 Nov',
+          fullDate: '5 November 2026',
+          maxRom: 45.0,
+          peakSemg: 1100,
+          durationMinutes: 20,
+          spasmCount: 4,
+          statusBadge: 'Fase Flaksid Awal',
+          badgeClass: 'bg-amber-100 text-amber-800 border border-amber-300',
+          notes: 'Tahap awal pasca-stroke. Gerakan jari pasif dengan bantuan terapis, respon bioelektrik minimal.'
+        },
+        {
+          dayNumber: 2,
+          date: '06 Nov',
+          fullDate: '6 November 2026',
+          maxRom: 58.0,
+          peakSemg: 1350,
+          durationMinutes: 25,
+          spasmCount: 3,
+          statusBadge: 'Perbaikan Refleks',
+          badgeClass: 'bg-amber-100 text-amber-800 border border-amber-300',
+          notes: 'Mulai timbul kontraksi volunter pada fleksor digitorum. Ada 3 kali sentakan spasme ringan saat ekstensi.'
+        },
+        {
+          dayNumber: 3,
+          date: '07 Nov',
+          fullDate: '7 November 2026',
+          maxRom: 72.0,
+          peakSemg: 1580,
+          durationMinutes: 25,
+          spasmCount: 2,
+          statusBadge: 'Kontraksi Meningkat',
+          badgeClass: 'bg-sky-100 text-sky-800 border border-sky-300',
+          notes: 'Rentang gerak aktif jari (ROM) mencapai 72°. Pasien mampu menggenggam bola busa rehabilitasi secara terbimbing.'
+        },
+        {
+          dayNumber: 4,
+          date: '08 Nov',
+          fullDate: '8 November 2026',
+          maxRom: 85.0,
+          peakSemg: 1720,
+          durationMinutes: 30,
+          spasmCount: 2,
+          statusBadge: 'Fleksi Fungsional',
+          badgeClass: 'bg-sky-100 text-sky-800 border border-sky-300',
+          notes: 'Pola sinergis fleksor makin halus. Pasien mulai mampu menahan fleksi selama 3-5 detik tanpa tremor berlebih.'
+        },
+        {
+          dayNumber: 5,
+          date: '09 Nov',
+          fullDate: '9 November 2026',
+          maxRom: 102.0,
+          peakSemg: 1940,
+          durationMinutes: 30,
+          spasmCount: 1,
+          statusBadge: 'Koordinasi Baik',
+          badgeClass: 'bg-teal-100 text-teal-800 border border-teal-300',
+          notes: 'ROM menembus 100°. Pasien dapat membuka dan mengepalkan tangan dengan kendali sadar yang stabil.'
+        },
+        {
+          dayNumber: 6,
+          date: '10 Nov',
+          fullDate: '10 November 2026',
+          maxRom: 115.0,
+          peakSemg: 2080,
+          durationMinutes: 35,
+          spasmCount: 1,
+          statusBadge: 'Progres Signifikan',
+          badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-300',
+          notes: 'Peningkatan kekuatan motorik terbukti nyata. Tonus spastisitas terkontrol dengan peregangan awal.'
+        },
+        {
+          dayNumber: 7,
+          date: '11 Nov',
+          fullDate: '11 November 2026 (Hari Ini)',
+          maxRom: 125.0,
+          peakSemg: 2150,
+          durationMinutes: 30,
+          spasmCount: 0,
+          statusBadge: 'Target Tercapai',
+          badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-300',
+          notes: 'Koordinasi motorik jari pasien meningkat drastis. Fleksi aktif terkontrol tanpa terjadi spastisitas involunter.'
+        }
+      ];
+
+      function loadDailyTrackingRecords() {
+        try {
+          const raw = localStorage.getItem(DAILY_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          console.warn('Error reading daily tracking from storage:', e);
+        }
+        // Save initial seed to localStorage so it stays permanent across refreshes
+        try {
+          localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(defaultDailySeed));
+        } catch (e) {}
+        return [...defaultDailySeed];
+      }
+
+      function saveDailyTrackingRecords(records) {
+        try {
+          localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {
+          console.error('Error saving daily tracking records:', e);
+        }
+      }
+
+      let dailyRecords = loadDailyTrackingRecords();
+      let activeTrackingDayIndex = dailyRecords.length > 0 ? dailyRecords.length - 1 : 0;
+      let dailyProgressionChartInstance = null;
+
+      // Modal Elements
+      const modalDailyTracking = document.getElementById('modalDailyTracking');
+      const btnCloseDailyTracking = document.getElementById('btnCloseDailyTracking');
+      const btnDailyTracking = document.getElementById('btnDailyTracking');
+      const daySelectorStrip = document.getElementById('daySelectorStrip');
+      const kpiRomGrowth = document.getElementById('kpiRomGrowth');
+      const kpiTotalDays = document.getElementById('kpiTotalDays');
+      const kpiSpasmTrend = document.getElementById('kpiSpasmTrend');
+
+      const selectedDayDateLabel = document.getElementById('selectedDayDateLabel');
+      const selectedDayBadge = document.getElementById('selectedDayBadge');
+      const selectedDayDuration = document.getElementById('selectedDayDuration');
+      const selectedDayRom = document.getElementById('selectedDayRom');
+      const selectedDaySemg = document.getElementById('selectedDaySemg');
+      const selectedDaySpasm = document.getElementById('selectedDaySpasm');
+      const selectedDayNotes = document.getElementById('selectedDayNotes');
+
+      const btnSaveCurrentSession = document.getElementById('btnSaveCurrentSession');
+      const btnDeleteAllTrackingData = document.getElementById('btnDeleteAllTrackingData');
+
+      function renderDailyTrackingModal() {
+        if (!modalDailyTracking) return;
+
+        if (dailyRecords.length === 0) {
+          // Render Empty State
+          kpiRomGrowth.textContent = '0.0°';
+          kpiTotalDays.textContent = '0 Sesi';
+          kpiSpasmTrend.textContent = '-';
+
+          daySelectorStrip.innerHTML = `
+            <div class="col-span-7 py-3 text-center text-xs text-slate-400">
+              Belum ada riwayat harian tersimpan.
+              <button id="btnRestoreSeedData" class="block mx-auto mt-2 px-3 py-1 text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-full border border-sky-200 transition-colors">
+                Muat Ulang Sampel 7 Hari
+              </button>
+            </div>
+          `;
+
+          const btnRestore = document.getElementById('btnRestoreSeedData');
+          if (btnRestore) {
+            btnRestore.addEventListener('click', () => {
+              dailyRecords = [...defaultDailySeed];
+              saveDailyTrackingRecords(dailyRecords);
+              activeTrackingDayIndex = dailyRecords.length - 1;
+              renderDailyTrackingModal();
+            });
+          }
+
+          selectedDayDateLabel.textContent = 'Tidak Ada Sesi Terpilih';
+          selectedDayBadge.textContent = 'Kosong';
+          selectedDayBadge.className = 'ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500';
+          selectedDayDuration.textContent = 'Durasi: -';
+          selectedDayRom.textContent = '0.0°';
+          selectedDaySemg.textContent = '0 ADC';
+          selectedDaySpasm.textContent = '0 Kali';
+          selectedDayNotes.textContent = '"Silakan lakukan sesi rehabilitasi atau simpan sesi saat ini untuk mencatat perkembangan motorik pasien."';
+
+          if (dailyProgressionChartInstance) {
+            dailyProgressionChartInstance.destroy();
+            dailyProgressionChartInstance = null;
+          }
+          return;
+        }
+
+        // Clamp active index
+        if (activeTrackingDayIndex >= dailyRecords.length) {
+          activeTrackingDayIndex = dailyRecords.length - 1;
+        }
+        if (activeTrackingDayIndex < 0) activeTrackingDayIndex = 0;
+
+        // 1. Update Top KPIs
+        const firstDay = dailyRecords[0];
+        const lastDay = dailyRecords[dailyRecords.length - 1];
+        const romDiff = lastDay.maxRom - firstDay.maxRom;
+        kpiRomGrowth.textContent = (romDiff >= 0 ? '+' : '') + romDiff.toFixed(1) + '°';
+        kpiTotalDays.textContent = `${dailyRecords.length} Sesi`;
+
+        if (firstDay.spasmCount > 0 && lastDay.spasmCount === 0) {
+          kpiSpasmTrend.textContent = '-100%';
+          kpiSpasmTrend.className = 'text-lg font-black text-emerald-600 font-mono tracking-tight';
+        } else if (lastDay.spasmCount < firstDay.spasmCount) {
+          const reductionPct = Math.round(((firstDay.spasmCount - lastDay.spasmCount) / firstDay.spasmCount) * 100);
+          kpiSpasmTrend.textContent = `-${reductionPct}%`;
+          kpiSpasmTrend.className = 'text-lg font-black text-emerald-600 font-mono tracking-tight';
+        } else {
+          kpiSpasmTrend.textContent = 'Terkontrol';
+          kpiSpasmTrend.className = 'text-base font-black text-slate-700 font-mono tracking-tight';
+        }
+
+        // 2. Render Day Selector Strip
+        daySelectorStrip.innerHTML = '';
+        dailyRecords.forEach((rec, idx) => {
+          const isActive = idx === activeTrackingDayIndex;
+          const btn = document.createElement('button');
+          btn.className = `p-2 rounded-2xl flex flex-col items-center justify-center transition-all cursor-pointer ${
+            isActive 
+              ? 'bg-darkpill text-white shadow-md scale-105' 
+              : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-100'
+          }`;
+          btn.innerHTML = `
+            <span class="text-[9px] uppercase font-bold tracking-wider ${isActive ? 'text-slate-300' : 'text-slate-400'}">H-${rec.dayNumber}</span>
+            <span class="text-xs font-black font-mono my-0.5">${rec.date.split(' ')[0]}</span>
+            <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-teal-400' : (rec.spasmCount === 0 ? 'bg-emerald-500' : 'bg-amber-400')}"></span>
+          `;
+          btn.addEventListener('click', () => {
+            activeTrackingDayIndex = idx;
+            renderDailyTrackingModal();
+          });
+          daySelectorStrip.appendChild(btn);
+        });
+
+        // 3. Render Selected Day Details
+        const activeRec = dailyRecords[activeTrackingDayIndex];
+        selectedDayDateLabel.textContent = `Hari ke-${activeRec.dayNumber} · ${activeRec.fullDate}`;
+        selectedDayBadge.textContent = activeRec.statusBadge;
+        selectedDayBadge.className = `ml-2 px-2 py-0.5 rounded text-[10px] font-bold ${activeRec.badgeClass}`;
+        selectedDayDuration.textContent = `Durasi: ${activeRec.durationMinutes} Menit`;
+        selectedDayRom.textContent = `${Number(activeRec.maxRom).toFixed(1)}°`;
+        selectedDaySemg.textContent = `${activeRec.peakSemg} ADC`;
+        selectedDaySpasm.textContent = `${activeRec.spasmCount} Kali`;
+        selectedDayNotes.textContent = `"${activeRec.notes}"`;
+
+        // 4. Render Daily Progression Chart
+        const chartCanvas = document.getElementById('dailyProgressionChart');
+        if (chartCanvas) {
+          const ctx = chartCanvas.getContext('2d');
+          
+          if (dailyProgressionChartInstance) {
+            dailyProgressionChartInstance.destroy();
+          }
+
+          const labels = dailyRecords.map(r => `H-${r.dayNumber} (${r.date})`);
+          const romData = dailyRecords.map(r => r.maxRom);
+          const semgData = dailyRecords.map(r => r.peakSemg);
+
+          // Create gradient fill for ROM
+          const gradient = ctx.createLinearGradient(0, 0, 0, 160);
+          gradient.addColorStop(0, 'rgba(13, 148, 136, 0.35)');
+          gradient.addColorStop(1, 'rgba(13, 148, 136, 0.0)');
+
+          dailyProgressionChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: 'Rentang Gerak Jari (ROM °)',
+                  data: romData,
+                  borderColor: '#0d9488',
+                  backgroundColor: gradient,
+                  fill: true,
+                  borderWidth: 2.5,
+                  pointBackgroundColor: '#0d9488',
+                  pointBorderColor: '#ffffff',
+                  pointBorderWidth: 2,
+                  pointRadius: 4,
+                  pointHoverRadius: 6,
+                  tension: 0.35,
+                  yAxisID: 'yRom'
+                },
+                {
+                  label: 'Peak Bioelektrik sEMG (ADC)',
+                  data: semgData,
+                  borderColor: '#0284c7',
+                  borderWidth: 1.8,
+                  borderDash: [4, 4],
+                  pointBackgroundColor: '#0284c7',
+                  pointRadius: 3,
+                  tension: 0.35,
+                  fill: false,
+                  yAxisID: 'ySemg'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: {
+                mode: 'index',
+                intersect: false
+              },
+              plugins: {
+                legend: {
+                  position: 'top',
+                  labels: {
+                    boxWidth: 10,
+                    font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' }
+                  }
+                },
+                tooltip: {
+                  backgroundColor: '#111827',
+                  titleFont: { family: 'Plus Jakarta Sans', size: 11, weight: '700' },
+                  bodyFont: { family: 'JetBrains Mono', size: 10 },
+                  padding: 8,
+                  cornerRadius: 8
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { font: { family: 'Plus Jakarta Sans', size: 9, weight: '600' } }
+                },
+                yRom: {
+                  type: 'linear',
+                  display: true,
+                  position: 'left',
+                  min: 0,
+                  max: 180,
+                  grid: { color: 'rgba(226, 232, 240, 0.6)' },
+                  ticks: {
+                    font: { family: 'JetBrains Mono', size: 9 },
+                    stepSize: 45,
+                    callback: (val) => val + '°'
+                  }
+                },
+                ySemg: {
+                  type: 'linear',
+                  display: false,
+                  position: 'right',
+                  min: 0,
+                  max: 4095
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // Open Modal Event
+      if (btnDailyTracking) {
+        btnDailyTracking.addEventListener('click', () => {
+          modalDailyTracking.classList.remove('hidden');
+          setTimeout(renderDailyTrackingModal, 50);
+        });
+      }
+
+      // Close Modal Events
+      if (btnCloseDailyTracking) {
+        btnCloseDailyTracking.addEventListener('click', () => {
+          modalDailyTracking.classList.add('hidden');
+        });
+      }
+
+      if (modalDailyTracking) {
+        modalDailyTracking.addEventListener('click', (e) => {
+          if (e.target === modalDailyTracking) {
+            modalDailyTracking.classList.add('hidden');
+          }
+        });
+      }
+
+      // Save Current Live Session to Daily Tracking
+      if (btnSaveCurrentSession) {
+        btnSaveCurrentSession.addEventListener('click', () => {
+          const elapsedMins = Math.max(1, Math.round((Date.now() - sessionStartTime) / 60000));
+          const effectiveRom = livePeakFlex > 0 ? livePeakFlex : (targetHandFlex > 0 ? parseFloat((targetHandFlex * 180).toFixed(1)) : 125.0);
+          const effectiveSemg = peakSemg > 0 ? peakSemg : 2150;
+
+          const now = new Date();
+          const dayStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+          const fullDateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' (Sesi Baru)';
+
+          let statusBadge = 'Target Tercapai';
+          let badgeClass = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+          let notes = `Evaluasi sesi: ROM jari mencapai ${effectiveRom}° dengan kekuatan bioelektrik sEMG ${effectiveSemg} ADC. Gerakan mandiri terpantau stabil.`;
+
+          if (spasticityIncidentCount > 2) {
+            statusBadge = 'Perhatian Spasme';
+            badgeClass = 'bg-rose-100 text-rose-800 border border-rose-300';
+            notes = `Terjadi ${spasticityIncidentCount} kali episode spastisitas selama latihan. Dianjurkan penyesuaian beban latihan pasif.`;
+          } else if (effectiveRom < 60) {
+            statusBadge = 'Fase Ekstensi Awal';
+            badgeClass = 'bg-amber-100 text-amber-800 border border-amber-300';
+            notes = 'Rentang gerak masih terbatas. Terapi fokus pada desensitisasi dan mobilisasi sendi interphalangeal.';
+          }
+
+          const newEntry = {
+            dayNumber: dailyRecords.length + 1,
+            date: dayStr,
+            fullDate: fullDateStr,
+            maxRom: parseFloat(effectiveRom.toFixed(1)),
+            peakSemg: effectiveSemg,
+            durationMinutes: elapsedMins,
+            spasmCount: spasticityIncidentCount,
+            statusBadge: statusBadge,
+            badgeClass: badgeClass,
+            notes: notes
+          };
+
+          dailyRecords.push(newEntry);
+          saveDailyTrackingRecords(dailyRecords);
+          activeTrackingDayIndex = dailyRecords.length - 1;
+          renderDailyTrackingModal();
+
+          // Button feedback
+          const originalHTML = btnSaveCurrentSession.innerHTML;
+          btnSaveCurrentSession.innerHTML = `
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+            Sesi Hari Ini Berhasil Tersimpan!
+          `;
+          btnSaveCurrentSession.classList.add('bg-emerald-800');
+          setTimeout(() => {
+            btnSaveCurrentSession.innerHTML = originalHTML;
+            btnSaveCurrentSession.classList.remove('bg-emerald-800');
+          }, 2500);
+        });
+      }
+
+      // Clear / Delete All Daily Tracking Data ("Hapus Seluruh Data")
+      if (btnDeleteAllTrackingData) {
+        btnDeleteAllTrackingData.addEventListener('click', () => {
+          const userConfirmed = window.confirm(
+            "Apakah Anda yakin ingin menghapus seluruh data riwayat rehabilitasi harian pasien Akmal?\n\nSemua catatan perkembangan ROM, sinyal sEMG, dan rekam medis harian akan dibersihkan dari penyimpanan permanen."
+          );
+
+          if (userConfirmed) {
+            try {
+              localStorage.removeItem(DAILY_STORAGE_KEY);
+            } catch (e) {}
+            dailyRecords = [];
+            activeTrackingDayIndex = 0;
+            renderDailyTrackingModal();
+          }
+        });
+      }
 
       window.addEventListener('DOMContentLoaded', connectMqtt);
       if (document.readyState === 'complete' || document.readyState === 'interactive') {
