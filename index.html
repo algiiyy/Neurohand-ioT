@@ -264,10 +264,10 @@
     }
   </style>
 </head>
-<body class="bg-[#DFE7ED] dark:bg-[#060B14] min-h-screen flex items-center justify-center p-2 sm:p-4 lg:p-6 text-slate-800 dark:text-slate-100 antialiased selection:bg-sky-500 selection:text-white transition-colors duration-300">
+<body class="bg-[#DFE7ED] dark:bg-[#060B14] min-h-screen flex items-start sm:items-center justify-center p-2 sm:p-4 lg:p-6 text-slate-800 dark:text-slate-100 antialiased selection:bg-sky-500 selection:text-white transition-colors duration-300">
 
   <!-- Mobile/Tablet App Wrapper Container -->
-  <div class="w-full max-w-md sm:max-w-lg lg:max-w-xl bg-[#EEF2F6] dark:bg-[#0B1220] rounded-phone shadow-2xl p-6 sm:p-7 relative border border-white/60 dark:border-slate-800/80 flex flex-col min-h-[940px] transition-colors duration-300">
+  <div class="w-full max-w-md sm:max-w-lg lg:max-w-xl bg-[#EEF2F6] dark:bg-[#0B1220] rounded-phone shadow-2xl p-6 sm:p-7 relative border border-white/60 dark:border-slate-800/80 flex flex-col min-h-[calc(100dvh-1rem)] sm:min-h-[calc(100dvh-2rem)] lg:min-h-[860px] transition-colors duration-300">
     
     <!-- Top Bar: Logo, Greeting, Doctor Avatar -->
     <header class="flex items-center justify-between pt-1 pb-4">
@@ -347,7 +347,7 @@
     </div>
 
     <!-- MAIN VIEW CONTAINER -->
-    <div id="mainViewContainer" class="flex-1 pb-24 space-y-4 overflow-x-hidden">
+    <div id="mainViewContainer" class="flex-1 pb-28 space-y-4 overflow-x-hidden">
 
       <!-- ================= TAB 1: DASHBOARD VIEW ================= -->
       <div id="viewDashboard">
@@ -994,10 +994,10 @@
 
       <!-- ================= TAB 5: DISPLAY SETTINGS ================= -->
       <div id="viewSettings" class="hidden space-y-4">
-        <div class="bg-cardbg dark:bg-[#131D2E] rounded-card-lg p-6 shadow-soft border border-slate-100 dark:border-slate-800 space-y-5">
+        <div class="bg-cardbg dark:bg-[#131D2E] rounded-card-lg p-6 shadow-soft border border-slate-100 dark:border-slate-800 space-y-4">
           <div class="pb-3 border-b border-slate-100 dark:border-slate-800">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Pengaturan Tampilan</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Sesuaikan tema warna dan kenyamanan layar aplikasi</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Atur kenyamanan visual layar aplikasi</p>
           </div>
 
           <!-- Appearance / Dark Mode Toggle -->
@@ -1024,71 +1024,17 @@
               <span id="darkModeThumb" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out translate-x-0"></span>
             </button>
           </div>
-
-          <!-- Visual Theme Preset Selector -->
-          <div class="space-y-2">
-            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">Pilih Tema Tampilan</p>
-            <div class="grid grid-cols-2 gap-3">
-              <button
-                id="btnPresetLight"
-                type="button"
-                class="group text-left p-3 rounded-2xl border-2 border-slate-900 dark:border-slate-700 bg-[#EEF2F6] hover:border-teal-600 transition-all cursor-pointer"
-              >
-                <div class="h-14 rounded-xl bg-white border border-slate-200 p-2 flex flex-col justify-between shadow-xs mb-2.5">
-                  <div class="flex items-center justify-between">
-                    <span class="w-8 h-1.5 rounded-full bg-slate-800"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
-                  </div>
-                  <div class="space-y-1">
-                    <span class="block w-full h-1.5 rounded-full bg-slate-200"></span>
-                    <span class="block w-2/3 h-1.5 rounded-full bg-slate-100"></span>
-                  </div>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-900">Mode Terang</span>
-                  <span id="presetLightCheck" class="w-4 h-4 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center">✓</span>
-                </div>
-              </button>
-
-              <button
-                id="btnPresetDark"
-                type="button"
-                class="group text-left p-3 rounded-2xl border-2 border-slate-200 dark:border-teal-500 bg-[#0B1220] hover:border-teal-500 transition-all cursor-pointer"
-              >
-                <div class="h-14 rounded-xl bg-[#131D2E] border border-slate-700 p-2 flex flex-col justify-between shadow-xs mb-2.5">
-                  <div class="flex items-center justify-between">
-                    <span class="w-8 h-1.5 rounded-full bg-slate-100"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
-                  </div>
-                  <div class="space-y-1">
-                    <span class="block w-full h-1.5 rounded-full bg-slate-700"></span>
-                    <span class="block w-2/3 h-1.5 rounded-full bg-slate-800"></span>
-                  </div>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-100">Mode Gelap</span>
-                  <span id="presetDarkCheck" class="hidden w-4 h-4 rounded-full bg-teal-500 text-white text-[10px] flex items-center justify-center">✓</span>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Display Comfort Note -->
-          <div class="p-3.5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/60 flex items-start gap-2.5">
-            <svg class="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-              Preferensi tema disimpan otomatis pada perangkat Anda untuk kenyamanan mata selama sesi latihan rehabilitasi.
-            </p>
-          </div>
         </div>
       </div>
 
     </div>
 
-    <!-- ================= FLOATING BOTTOM NAVIGATION DOCK ================= -->
-    <nav class="absolute bottom-6 left-6 right-6 h-18 bg-darkpill dark:bg-[#090F1B]/95 dark:border dark:border-slate-700/80 rounded-[36px] shadow-floating px-6 flex items-center justify-between z-30">
+  </div>
+
+  <!-- ================= FIXED FLOATING BOTTOM NAVIGATION DOCK ================= -->
+  <div class="fixed bottom-4 sm:bottom-6 inset-x-0 z-30 pointer-events-none flex justify-center px-2 sm:px-4 lg:px-6">
+    <div class="w-full max-w-md sm:max-w-lg lg:max-w-xl px-5 sm:px-7">
+      <nav class="pointer-events-auto h-18 bg-darkpill dark:bg-[#090F1B]/95 border border-white/10 dark:border-slate-700/80 rounded-[36px] shadow-floating px-6 flex items-center justify-between backdrop-blur-md">
       
       <!-- Tab 1: Home/Dashboard -->
       <button id="navTabDashboard" class="flex items-center justify-center transition-all p-1" title="Dashboard">
@@ -1140,8 +1086,8 @@
         </div>
       </button>
 
-    </nav>
-
+      </nav>
+    </div>
   </div>
 
   <!-- ================= DAILY TRACKING & REHABILITATION PROGRESS MODAL ================= -->
@@ -1609,10 +1555,6 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
       const btnToggleDarkMode = document.getElementById('btnToggleDarkMode');
       const darkModeThumb = document.getElementById('darkModeThumb');
       const darkModeStatusLabel = document.getElementById('darkModeStatusLabel');
-      const btnPresetLight = document.getElementById('btnPresetLight');
-      const btnPresetDark = document.getElementById('btnPresetDark');
-      const presetLightCheck = document.getElementById('presetLightCheck');
-      const presetDarkCheck = document.getElementById('presetDarkCheck');
       const btnCopyArduinoCode = document.getElementById('btnCopyArduinoCode');
       const btnSystemManagement = document.getElementById('btnSystemManagement');
       const modalSystemManagement = document.getElementById('modalSystemManagement');
@@ -2941,21 +2883,6 @@ void loop() {
         if (darkModeStatusLabel) {
           darkModeStatusLabel.textContent = isDark ? 'Mode Gelap Aktif' : 'Mode Terang';
         }
-        if (btnPresetLight && btnPresetDark) {
-          if (isDark) {
-            btnPresetLight.classList.remove('border-slate-900', 'ring-2', 'ring-slate-900/15');
-            btnPresetLight.classList.add('border-slate-200', 'dark:border-slate-700');
-            btnPresetDark.classList.remove('border-slate-200');
-            btnPresetDark.classList.add('border-teal-500', 'ring-2', 'ring-teal-500/30');
-          } else {
-            btnPresetLight.classList.remove('border-slate-200', 'dark:border-slate-700');
-            btnPresetLight.classList.add('border-slate-900', 'ring-2', 'ring-slate-900/15');
-            btnPresetDark.classList.remove('border-teal-500', 'ring-2', 'ring-teal-500/30');
-            btnPresetDark.classList.add('border-slate-200');
-          }
-        }
-        if (presetLightCheck) presetLightCheck.classList.toggle('hidden', isDark);
-        if (presetDarkCheck) presetDarkCheck.classList.toggle('hidden', !isDark);
         syncChartsTheme(isDark);
       }
 
@@ -2970,12 +2897,6 @@ void loop() {
         btnToggleDarkMode.addEventListener('click', () => {
           setThemeMode(!isDarkMode());
         });
-      }
-      if (btnPresetLight) {
-        btnPresetLight.addEventListener('click', () => setThemeMode(false));
-      }
-      if (btnPresetDark) {
-        btnPresetDark.addEventListener('click', () => setThemeMode(true));
       }
 
       // System Management Modal (Hidden behind Top-Left SYNAPSE Brand Logo)
