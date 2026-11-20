@@ -7,17 +7,17 @@
   <meta name="description" content="SYNAPSE NeuroHand-IoT Tele-Rehabilitation & Monitoring Dashboard with Real-Time 3D Hand Glove Kinematics" />
   
   <!-- Website Favicon & App Icons (Google Search Results, Browser Tab, Bookmarks, iOS, Android) -->
-  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png?v=3" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+  <link rel="shortcut icon" href="/favicon.ico?v=3" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#020b1a" />
-  <meta name="msapplication-TileColor" content="#020b1a" />
-  <meta name="msapplication-TileImage" content="/pwa-192x192.png" />
+  <meta name="theme-color" content="#F4F7FA" />
+  <meta name="msapplication-TileColor" content="#F4F7FA" />
+  <meta name="msapplication-TileImage" content="/pwa-192x192.png?v=3" />
   <script>
     try {
       if (localStorage.getItem('neurohand_theme_v1') === 'dark') {
@@ -29,10 +29,10 @@
   <!-- Open Graph / Social Sharing Media -->
   <meta property="og:title" content="SYNAPSE | NeuroHand-IoT Tele-Rehabilitation Dashboard" />
   <meta property="og:description" content="Tele-rehabilitation and stroke recovery monitoring portal with real-time 3D hand tracking." />
-  <meta property="og:image" content="/pwa-512x512.png" />
+  <meta property="og:image" content="/pwa-512x512.png?v=3" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="/pwa-512x512.png" />
+  <meta name="twitter:image" content="/pwa-512x512.png?v=3" />
   
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -272,8 +272,8 @@
     <!-- Top Bar: Logo, Greeting, Doctor Avatar -->
     <header class="flex items-center justify-between pt-1 pb-4">
       <!-- SYNAPSE Brand Logo Icon (Hidden Trigger for System Management) -->
-      <button id="btnSystemManagement" type="button" class="w-12 h-12 rounded-full overflow-hidden bg-[#020b1a] flex items-center justify-center shadow-md border-2 border-white/90 dark:border-slate-700 p-0.5 hover:scale-105 active:scale-95 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/70" title="SYNAPSE Tele-Rehabilitation" aria-label="SYNAPSE">
-        <img src="/pwa-192x192.png" alt="SYNAPSE" class="w-full h-full object-cover rounded-full" />
+      <button id="btnSystemManagement" type="button" class="w-12 h-12 rounded-full overflow-hidden bg-[#F4F7FA] flex items-center justify-center shadow-md border-2 border-white/90 dark:border-slate-600 p-0.5 hover:scale-105 active:scale-95 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/70" title="SYNAPSE Tele-Rehabilitation" aria-label="SYNAPSE">
+        <img src="/pwa-192x192.png?v=3" alt="SYNAPSE" class="w-full h-full object-cover rounded-full" />
       </button>
 
       <!-- User Greeting (Clickable to Edit Profile) -->
@@ -934,10 +934,10 @@
           <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <div class="flex items-center gap-2">
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Notifikasi Anomali Gerak</h2>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Notifikasi &amp; Resep Dokter</h2>
                 <span id="notifBadgeCounter" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">0 Baru</span>
               </div>
-              <p class="text-xs text-slate-400 mt-0.5">Riwayat deteksi pergerakan abnormal dan sentakan sendi yang tercatat oleh sensor.</p>
+              <p class="text-xs text-slate-400 mt-0.5">Riwayat deteksi anomali gerak dari sensor serta resep &amp; pesan klinis dari dokter.</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="btnAcknowledgeAllNotifs" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-full transition-colors" title="Tandai semua anomali sudah ditinjau">
@@ -952,6 +952,7 @@
           <!-- Category Filter Pills -->
           <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
             <button id="notifFilterAll" class="px-3 py-1 rounded-full font-bold bg-darkpill dark:bg-teal-600 text-white transition-all shrink-0">Semua</button>
+            <button id="notifFilterDoctor" class="px-3 py-1 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all shrink-0">Resep Dokter</button>
             <button id="notifFilterSpasticity" class="px-3 py-1 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all shrink-0">Spastisitas</button>
             <button id="notifFilterJerk" class="px-3 py-1 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all shrink-0">Sentakan Mendadak</button>
             <button id="notifFilterHypotonia" class="px-3 py-1 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all shrink-0">Hipotoni Drop</button>
@@ -1356,6 +1357,18 @@
           <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Topic Telemetri</label>
           <input type="text" id="cfgTopic" value="neurohand/telemetry/patient01" class="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
+        <div>
+          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Topic Sinkronisasi Dokter (Screening)</label>
+          <input type="text" id="cfgDoctorTopic" value="neurohand/screening/patient01" class="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Topic Resep &amp; Feedback Dokter</label>
+          <input type="text" id="cfgFeedbackTopic" value="neurohand/feedback/patient01" class="w-full bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">Bridge Dokter (MQTT)</span>
+          <span id="doctorSyncStatusText" class="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">Standby</span>
+        </div>
         <button id="btnApplyConfig" type="button" class="w-full bg-darkpill dark:bg-teal-600 text-white font-bold py-2.5 rounded-xl hover:bg-black dark:hover:bg-teal-500 transition-all shadow-md cursor-pointer">
           Terapkan &amp; Hubungkan Ulang
         </button>
@@ -1508,6 +1521,33 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
         }
       }
 
+      function playDoctorMessageChime() {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.11);
+          osc.frequency.setValueAtTime(783.99, now + 0.22);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } catch (e) {
+          console.warn('Chime playback error:', e);
+        }
+      }
+
       // DOM Elements
       const sessionTimer = document.getElementById('sessionTimer');
       const mqttStatusDot = document.getElementById('mqttStatusDot');
@@ -1548,6 +1588,8 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
       const cfgBrokerHost = document.getElementById('cfgBrokerHost');
       const cfgBrokerPort = document.getElementById('cfgBrokerPort');
       const cfgTopic = document.getElementById('cfgTopic');
+      const cfgDoctorTopic = document.getElementById('cfgDoctorTopic');
+      const cfgFeedbackTopic = document.getElementById('cfgFeedbackTopic');
       const btnApplyConfig = document.getElementById('btnApplyConfig');
       const btnSoundToggle = document.getElementById('btnSoundToggle');
       const soundLabelText = document.getElementById('soundLabelText');
@@ -1588,6 +1630,7 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
       const btnAcknowledgeAllNotifs = document.getElementById('btnAcknowledgeAllNotifs');
       const btnClearNotifs = document.getElementById('btnClearNotifs');
       const notifFilterAll = document.getElementById('notifFilterAll');
+      const notifFilterDoctor = document.getElementById('notifFilterDoctor');
       const notifFilterSpasticity = document.getElementById('notifFilterSpasticity');
       const notifFilterJerk = document.getElementById('notifFilterJerk');
       const notifFilterHypotonia = document.getElementById('notifFilterHypotonia');
@@ -1730,7 +1773,19 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
         saveCloudNotifications(abnormalNotifications);
         updateNotificationBadgeUI();
         renderNotificationList();
-        playSpasticityAlarm();
+        if (type === 'doctor_prescription' || severity === 'resep') {
+          playDoctorMessageChime();
+        } else {
+          playSpasticityAlarm();
+        }
+      }
+
+      function escapeNotifHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
       function updateNotificationBadgeUI() {
@@ -1749,6 +1804,9 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
 
       function renderNotificationList() {
         const filtered = abnormalNotifications.filter(n => {
+          if (currentNotifFilter === 'doctor_prescription') {
+            return n.type === 'doctor_prescription' || n.severity === 'resep' || (n.title && n.title.startsWith('Resep Dokter'));
+          }
           if (currentNotifFilter === 'spasticity') return n.type === 'spasticity';
           if (currentNotifFilter === 'jerk') return n.type === 'jerk';
           if (currentNotifFilter === 'hypotonia') return n.type === 'hypotonia';
@@ -1763,9 +1821,9 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
               </div>
-              <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100">Pergerakan Pasien Normal & Fisiologis</h4>
+              <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100">Belum Ada Notifikasi Masuk</h4>
               <p class="text-xs text-slate-400 mt-1 max-w-[270px]">
-                ${abnormalNotifications.length === 0 ? 'Belum ada pergerakan tidak normal atau sentakan otot tak terkontrol yang terdeteksi.' : 'Tidak ada notifikasi anomali pada kategori filter ini.'}
+                ${abnormalNotifications.length === 0 ? 'Belum ada pergerakan abnormal atau pesan resep dari dokter yang masuk.' : 'Tidak ada notifikasi pada kategori filter ini.'}
               </p>
             </div>
           `;
@@ -1775,10 +1833,14 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
         notifListContainer.innerHTML = '';
         filtered.forEach(item => {
           const card = document.createElement('div');
-          
+          const isDoctorRx = item.type === 'doctor_prescription' || item.severity === 'resep' || (item.title && item.title.startsWith('Resep Dokter'));
+
           let severityBadge = '';
           let borderTheme = '';
-          if (item.severity === 'kritis') {
+          if (isDoctorRx) {
+            borderTheme = item.isAcknowledged ? 'border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/60 opacity-75' : 'border-teal-200 dark:border-teal-800/70 bg-teal-50/80 dark:bg-teal-950/40 text-teal-950 dark:text-teal-100 shadow-xs';
+            severityBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-600 text-white shadow-xs">RESEP DOKTER</span>';
+          } else if (item.severity === 'kritis') {
             borderTheme = item.isAcknowledged ? 'border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/60 opacity-75' : 'border-rose-200 dark:border-rose-800/70 bg-rose-50/80 dark:bg-rose-950/50 text-rose-950 dark:text-rose-100 shadow-xs';
             severityBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white shadow-xs">KRITIS</span>';
           } else if (item.severity === 'peringatan') {
@@ -1789,27 +1851,34 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
             severityBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-600 text-white shadow-xs">HIPOTONI</span>';
           }
 
+          const metricsRow = isDoctorRx
+            ? `<div class="flex items-center justify-between text-[11px] font-mono py-1.5 px-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-teal-200/60 dark:border-teal-800/50 text-slate-600 dark:text-slate-300">
+                <span>Target ROM: <strong class="text-teal-700 dark:text-teal-300">${escapeNotifHtml(item.flexAngle)}°</strong></span>
+                <span class="text-teal-700 dark:text-teal-300 font-sans font-semibold truncate max-w-[60%]">${escapeNotifHtml(item.recommendation)}</span>
+              </div>`
+            : `<div class="flex items-center justify-between text-[11px] font-mono py-1 px-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-700/60 text-slate-600 dark:text-slate-300">
+                <span>sEMG: <strong class="text-slate-900 dark:text-white">${escapeNotifHtml(item.semg)} ADC</strong></span>
+                <span>·</span>
+                <span>Sudut Flex: <strong class="text-slate-900 dark:text-white">${escapeNotifHtml(item.flexAngle)}°</strong></span>
+              </div>`;
+
           card.className = `p-3.5 rounded-2xl border ${borderTheme} transition-all space-y-2`;
           card.innerHTML = `
             <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 ${severityBadge}
-                <span class="text-xs font-bold text-slate-900 dark:text-white">${item.title}</span>
+                <span class="text-xs font-bold text-slate-900 dark:text-white">${escapeNotifHtml(item.title)}</span>
               </div>
-              <span class="text-[10px] font-mono font-medium text-slate-400">${item.timestamp}</span>
+              <span class="text-[10px] font-mono font-medium text-slate-400 shrink-0">${escapeNotifHtml(item.timestamp)}</span>
             </div>
             
-            <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${item.message}</p>
+            <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${escapeNotifHtml(item.message)}</p>
 
-            <div class="flex items-center justify-between text-[11px] font-mono py-1 px-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-700/60 text-slate-600 dark:text-slate-300">
-              <span>sEMG: <strong class="text-slate-900 dark:text-white">${item.semg} ADC</strong></span>
-              <span>·</span>
-              <span>Sudut Flex: <strong class="text-slate-900 dark:text-white">${item.flexAngle}°</strong></span>
-            </div>
+            ${metricsRow}
 
             <div class="pt-1 flex items-center justify-between gap-2 text-[11px]">
-              <span class="text-slate-500 dark:text-slate-400 italic truncate text-[10px]">Saran: ${item.recommendation}</span>
-              <button data-id="${item.id}" class="btn-ack-single shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold ${item.isAcknowledged ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200' : 'bg-slate-900 dark:bg-teal-600 hover:bg-black dark:hover:bg-teal-500 text-white'} transition-colors">
+              <span class="text-slate-500 dark:text-slate-400 italic truncate text-[10px]">${isDoctorRx ? 'Instruksi' : 'Saran'}: ${escapeNotifHtml(item.recommendation)}</span>
+              <button data-id="${escapeNotifHtml(item.id)}" class="btn-ack-single shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold ${item.isAcknowledged ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200' : 'bg-slate-900 dark:bg-teal-600 hover:bg-black dark:hover:bg-teal-500 text-white'} transition-colors cursor-pointer">
                 ${item.isAcknowledged ? '✓ Ditinjau' : 'Tinjau'}
               </button>
             </div>
@@ -1833,17 +1902,20 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
       }
 
       function updateNotifFilterPills() {
-        [notifFilterAll, notifFilterSpasticity, notifFilterJerk, notifFilterHypotonia].forEach(btn => {
+        [notifFilterAll, notifFilterDoctor, notifFilterSpasticity, notifFilterJerk, notifFilterHypotonia].forEach(btn => {
+          if (!btn) return;
           btn.className = 'px-3 py-1 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all shrink-0';
         });
-        if (currentNotifFilter === 'all') notifFilterAll.className = 'px-3 py-1 rounded-full font-bold bg-darkpill dark:bg-teal-600 text-white transition-all shrink-0';
-        if (currentNotifFilter === 'spasticity') notifFilterSpasticity.className = 'px-3 py-1 rounded-full font-bold bg-darkpill dark:bg-teal-600 text-white transition-all shrink-0';
-        if (currentNotifFilter === 'jerk') notifFilterJerk.className = 'px-3 py-1 rounded-full font-bold bg-darkpill dark:bg-teal-600 text-white transition-all shrink-0';
-        if (currentNotifFilter === 'hypotonia') notifFilterHypotonia.className = 'px-3 py-1 rounded-full font-bold bg-darkpill dark:bg-teal-600 text-white transition-all shrink-0';
+        if (currentNotifFilter === 'all' && notifFilterAll) notifFilterAll.className = 'px-3 py-1 rounded-full font-bold bg-darkpill dark:bg-teal-600 text-white transition-all shrink-0';
+        if (currentNotifFilter === 'doctor_prescription' && notifFilterDoctor) notifFilterDoctor.className = 'px-3 py-1 rounded-full font-bold bg-darkpill dark:bg-teal-600 text-white transition-all shrink-0';
+        if (currentNotifFilter === 'spasticity' && notifFilterSpasticity) notifFilterSpasticity.className = 'px-3 py-1 rounded-full font-bold bg-darkpill dark:bg-teal-600 text-white transition-all shrink-0';
+        if (currentNotifFilter === 'jerk' && notifFilterJerk) notifFilterJerk.className = 'px-3 py-1 rounded-full font-bold bg-darkpill dark:bg-teal-600 text-white transition-all shrink-0';
+        if (currentNotifFilter === 'hypotonia' && notifFilterHypotonia) notifFilterHypotonia.className = 'px-3 py-1 rounded-full font-bold bg-darkpill dark:bg-teal-600 text-white transition-all shrink-0';
         renderNotificationList();
       }
 
       notifFilterAll.addEventListener('click', () => { currentNotifFilter = 'all'; updateNotifFilterPills(); });
+      if (notifFilterDoctor) notifFilterDoctor.addEventListener('click', () => { currentNotifFilter = 'doctor_prescription'; updateNotifFilterPills(); });
       notifFilterSpasticity.addEventListener('click', () => { currentNotifFilter = 'spasticity'; updateNotifFilterPills(); });
       notifFilterJerk.addEventListener('click', () => { currentNotifFilter = 'jerk'; updateNotifFilterPills(); });
       notifFilterHypotonia.addEventListener('click', () => { currentNotifFilter = 'hypotonia'; updateNotifFilterPills(); });
@@ -1911,24 +1983,89 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
       });
 
       // =========================================================================
-      // THREE.JS REAL-TIME 3D REHABILITATION WHITE GLOVE KINEMATICS ENGINE
-      // Matches the white medical rehabilitation glove in user reference image
+      // THREE.JS REAL-TIME ANATOMICAL 3D REHABILITATION HAND KINEMATICS ENGINE
+      // High-detail sculpted organic hand with smart dorsal flex filaments
       // =========================================================================
       const threeContainer = document.getElementById('threeHandContainer');
       const threeCanvas = document.getElementById('threeCanvas');
 
       let scene, camera, renderer;
       let gloveGroup = new THREE.Group();
-      let fingerJoints = []; // Array of hierarchical joint nodes
+      let fingerJoints = [];
       let dorsalTendons = [];
-      let gloveMaterial, cuffMaterial, jointSensorMaterial;
+      let gloveMaterial, cuffMaterial, nailMaterial, jointSensorMaterial, wristLedMaterial;
 
       let isDragging = false;
       let prevMousePos = { x: 0, y: 0 };
-      let gloveRotationY = -0.25;
-      let gloveRotationX = 0.35;
-      let targetRotationY = -0.25;
-      let targetRotationX = 0.35;
+      let gloveRotationY = -0.52;
+      let gloveRotationX = 0.18;
+      let targetRotationY = -0.52;
+      let targetRotationX = 0.18;
+
+      function createProceduralStudioEnv(rendererRef) {
+        try {
+          if (typeof THREE.PMREMGenerator === 'undefined') return null;
+          const canvas = document.createElement('canvas');
+          canvas.width = 128;
+          canvas.height = 64;
+          const ctx2d = canvas.getContext('2d');
+          const grad = ctx2d.createLinearGradient(0, 0, 0, 64);
+          grad.addColorStop(0.0, '#ffffff');
+          grad.addColorStop(0.28, '#eef6ff');
+          grad.addColorStop(0.55, '#d8e3ee');
+          grad.addColorStop(0.85, '#94a3b8');
+          grad.addColorStop(1.0, '#64748b');
+          ctx2d.fillStyle = grad;
+          ctx2d.fillRect(0, 0, 128, 64);
+
+          // Soft overhead & warm key studio softboxes
+          ctx2d.fillStyle = 'rgba(255, 250, 242, 0.9)';
+          ctx2d.beginPath();
+          ctx2d.ellipse(42, 16, 22, 9, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+
+          ctx2d.fillStyle = 'rgba(219, 240, 255, 0.7)';
+          ctx2d.beginPath();
+          ctx2d.ellipse(98, 24, 18, 10, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+
+          const tex = new THREE.CanvasTexture(canvas);
+          tex.mapping = THREE.EquirectangularReflectionMapping;
+          tex.encoding = THREE.sRGBEncoding;
+
+          const pmrem = new THREE.PMREMGenerator(rendererRef);
+          pmrem.compileEquirectangularShader();
+          const envRT = pmrem.fromEquirectangular(tex);
+          tex.dispose();
+          pmrem.dispose();
+          return envRT.texture;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function createMicroSurfaceBumpTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx2d = canvas.getContext('2d');
+        ctx2d.fillStyle = '#808080';
+        ctx2d.fillRect(0, 0, 128, 128);
+        const img = ctx2d.getImageData(0, 0, 128, 128);
+        for (let i = 0; i < img.data.length; i += 4) {
+          const grain = 128 + Math.round((Math.random() - 0.5) * 22);
+          img.data[i] = grain;
+          img.data[i + 1] = grain;
+          img.data[i + 2] = grain;
+          img.data[i + 3] = 255;
+        }
+        ctx2d.putImageData(img, 0, 0);
+        const bump = new THREE.CanvasTexture(canvas);
+        bump.wrapS = THREE.RepeatWrapping;
+        bump.wrapT = THREE.RepeatWrapping;
+        bump.repeat.set(3, 3);
+        return bump;
+      }
 
       function initThreeHand() {
         const width = threeContainer.clientWidth || 380;
@@ -1936,8 +2073,8 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
 
         scene = new THREE.Scene();
 
-        camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-        camera.position.set(0, 0.4, 4.4);
+        camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+        camera.position.set(0, 0.08, 4.15);
 
         renderer = new THREE.WebGLRenderer({
           canvas: threeCanvas,
@@ -1949,44 +2086,49 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
+        renderer.toneMappingExposure = 1.08;
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-        // Studio Lighting Setup (Warm Key + Cool Fill + Soft Rim)
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-        keyLight.position.set(3, 5, 4);
+        const envTex = createProceduralStudioEnv(renderer);
+        if (envTex) {
+          scene.environment = envTex;
+        }
+
+        // Balanced Medical Studio Lighting (Warm Key + Cool Fill + Crisp Rim)
+        const keyLight = new THREE.DirectionalLight(0xfffaf3, 1.15);
+        keyLight.position.set(2.8, 4.6, 4.2);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.width = 1024;
         keyLight.shadow.mapSize.height = 1024;
         keyLight.shadow.bias = -0.0005;
         scene.add(keyLight);
 
-        const fillLight = new THREE.DirectionalLight(0xddeeff, 0.7);
-        fillLight.position.set(-3, 2, 2);
+        const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.58);
+        fillLight.position.set(-3.4, 1.8, 2.5);
         scene.add(fillLight);
 
-        const rimLight = new THREE.DirectionalLight(0xffffff, 0.5);
-        rimLight.position.set(0, -3, -3);
+        const rimLight = new THREE.DirectionalLight(0xf8fafc, 0.65);
+        rimLight.position.set(-0.5, 1.4, -3.6);
         scene.add(rimLight);
 
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.6);
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x7c8ea6, 0.62);
         scene.add(hemiLight);
 
         // Ground Contact Shadow Plane
         const shadowGeo = new THREE.PlaneGeometry(6, 6);
-        const shadowMat = new THREE.ShadowMaterial({ opacity: 0.12 });
+        const shadowMat = new THREE.ShadowMaterial({ opacity: 0.11 });
         const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
         shadowPlane.rotation.x = -Math.PI / 2;
-        shadowPlane.position.y = -1.45;
+        shadowPlane.position.y = -1.22;
         shadowPlane.receiveShadow = true;
         scene.add(shadowPlane);
 
-        // Build Procedural White Medical Glove Model
+        // Build Procedural Anatomical Hand & Smart Rehab Sensor Overlay
         buildWhiteRehabGlove();
 
         scene.add(gloveGroup);
-        gloveGroup.position.set(0, -0.3, 0);
+        gloveGroup.position.set(0, -0.04, 0);
 
         // Mouse / Touch Interaction for 3D Drag-to-Rotate
         threeContainer.addEventListener('mousedown', (e) => {
@@ -2000,8 +2142,7 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
           const deltaY = e.clientY - prevMousePos.y;
           targetRotationY += deltaX * 0.01;
           targetRotationX += deltaY * 0.01;
-          // Clamp X rotation
-          targetRotationX = Math.max(-0.6, Math.min(0.9, targetRotationX));
+          targetRotationX = Math.max(-0.65, Math.min(0.95, targetRotationX));
           prevMousePos = { x: e.clientX, y: e.clientY };
         });
 
@@ -2019,7 +2160,7 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
           const deltaY = e.touches[0].clientY - prevMousePos.y;
           targetRotationY += deltaX * 0.01;
           targetRotationX += deltaY * 0.01;
-          targetRotationX = Math.max(-0.6, Math.min(0.9, targetRotationX));
+          targetRotationX = Math.max(-0.65, Math.min(0.95, targetRotationX));
           prevMousePos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
         }, { passive: true });
 
@@ -2041,285 +2182,493 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
         renderer.setSize(width, height);
       }
 
-      // Procedural 3D White Rehabilitation Glove Assembly (Ultra-Smooth Organic Medical Glove)
-      function buildWhiteRehabGlove() {
-        // Pristine White Medical Fabric / Neoprene Material (Physical Satin Sheen)
-        gloveMaterial = new THREE.MeshPhysicalMaterial({
-          color: 0xF8FAFC,
-          roughness: 0.34,
-          metalness: 0.02,
-          clearcoat: 0.45,
-          clearcoatRoughness: 0.22,
-          reflectivity: 0.6,
-          side: THREE.DoubleSide
-        });
-
-        // Elastic Wrist Cuff Material
-        cuffMaterial = new THREE.MeshPhysicalMaterial({
-          color: 0xE8F0F6,
-          roughness: 0.65,
-          metalness: 0.03
-        });
-
-        // Flex Sensor / sEMG Electrode Line Material (Glows cyan/blue on active signal)
-        jointSensorMaterial = new THREE.MeshStandardMaterial({
-          color: 0x38BDF8,
-          emissive: 0x0284C7,
-          emissiveIntensity: 0.25,
-          roughness: 0.25,
-          metalness: 0.85
-        });
-
-        // 1. Wrist Cuff (Base of Glove) with Smooth Rounded Hem Rings
-        const cuffGeo = new THREE.CylinderGeometry(0.50, 0.54, 0.38, 36);
-        const cuffMesh = new THREE.Mesh(cuffGeo, cuffMaterial);
-        cuffMesh.position.set(0, -0.96, 0);
-        cuffMesh.scale.set(1.0, 1.0, 0.78); // oval anatomical wrist shape
-        cuffMesh.castShadow = true;
-        gloveGroup.add(cuffMesh);
-
-        // Lower cuff trim hem ring
-        const hemGeo = new THREE.TorusGeometry(0.53, 0.035, 16, 36);
-        const hemMesh = new THREE.Mesh(hemGeo, cuffMaterial);
-        hemMesh.rotation.x = Math.PI / 2;
-        hemMesh.scale.set(1.0, 0.78, 1.0);
-        hemMesh.position.set(0, -1.14, 0);
-        gloveGroup.add(hemMesh);
-
-        // Upper cuff seam ring
-        const upperHemGeo = new THREE.TorusGeometry(0.49, 0.03, 16, 36);
-        const upperHemMesh = new THREE.Mesh(upperHemGeo, cuffMaterial);
-        upperHemMesh.rotation.x = Math.PI / 2;
-        upperHemMesh.scale.set(1.0, 0.78, 1.0);
-        upperHemMesh.position.set(0, -0.77, 0);
-        gloveGroup.add(upperHemMesh);
-
-        // Wrist-to-Palm Smooth Loft Transition
-        const wristLoftGeo = new THREE.CylinderGeometry(0.44, 0.49, 0.26, 36);
-        const wristLoftMesh = new THREE.Mesh(wristLoftGeo, gloveMaterial);
-        wristLoftMesh.position.set(0, -0.64, 0);
-        wristLoftMesh.scale.set(1.0, 1.0, 0.78);
-        wristLoftMesh.castShadow = true;
-        gloveGroup.add(wristLoftMesh);
-
-        // 2. Anatomical Organic Palm & Dorsum (No flat boxes, fully smooth curves)
-        const palmGroup = new THREE.Group();
-        palmGroup.position.set(0, -0.38, 0);
-
-        // Metacarpal Main Body - High subdivision mesh with quartic edge-smoothing
-        const palmGeo = new THREE.BoxGeometry(0.96, 0.90, 0.34, 16, 16, 12);
-        const pos = palmGeo.attributes.position;
+      function applyVertexColorGradient(geometry, baseHex, warmHex, weightFn) {
+        const pos = geometry.attributes.position;
+        const colors = new Float32Array(pos.count * 3);
+        const cBase = new THREE.Color(baseHex);
+        const cWarm = new THREE.Color(warmHex);
+        const tmp = new THREE.Color();
         for (let i = 0; i < pos.count; i++) {
-          let x = pos.getX(i);
-          let y = pos.getY(i);
-          let z = pos.getZ(i);
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const z = pos.getZ(i);
+          const w = Math.max(0, Math.min(1, weightFn(x, y, z)));
+          tmp.copy(cBase).lerp(cWarm, w);
+          colors[i * 3] = tmp.r;
+          colors[i * 3 + 1] = tmp.g;
+          colors[i * 3 + 2] = tmp.b;
+        }
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      }
 
-          // Quartic radial falloff to round all 8 corners and all 12 edges into a smooth organic palm
-          const nx = Math.abs(x) / 0.48;
-          const ny = Math.abs(y) / 0.45;
-          const nz = Math.abs(z) / 0.17;
-          const cornerFactor = Math.pow(nx, 4) + Math.pow(ny, 4) + Math.pow(nz, 4);
-          if (cornerFactor > 0.45) {
-            const factor = 1.0 - (cornerFactor - 0.45) * 0.16;
-            x *= factor;
-            y *= factor;
-            z *= factor;
+      function createAnatomicalForearmGeometry() {
+        // Tapered natural forearm-to-wrist transition
+        const points = [
+          new THREE.Vector2(0.0, -0.52),
+          new THREE.Vector2(0.32, -0.51),
+          new THREE.Vector2(0.35, -0.42),
+          new THREE.Vector2(0.33, -0.22),
+          new THREE.Vector2(0.305, -0.02),
+          new THREE.Vector2(0.28, 0.08),
+          new THREE.Vector2(0.0, 0.09)
+        ];
+        const geo = new THREE.LatheGeometry(points, 40);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          let z = pos.getZ(i) * 0.64; // natural anatomical oval wrist depth
+          // Subtle ulnar styloid bone contour near wrist on pinky side (x > 0)
+          if (x > 0.14 && y > -0.16 && y < 0.04) {
+            z += 0.012 * Math.sin(((y + 0.16) / 0.20) * Math.PI);
+          }
+          pos.setZ(i, z);
+        }
+        geo.computeVertexNormals();
+        applyVertexColorGradient(geo, 0xF3E2D7, 0xE7CFC0, (x, y, z) => (z < 0 ? 0.35 : 0.1) + (-y * 0.35));
+        return geo;
+      }
+
+      function createAnatomicalPalmGeometry() {
+        // High-res organic unit sphere sculpted into an anatomical metacarpal palm
+        const geo = new THREE.SphereGeometry(1, 56, 44);
+        const pos = geo.attributes.position;
+
+        for (let i = 0; i < pos.count; i++) {
+          const ux = pos.getX(i);
+          const uy = pos.getY(i);
+          const uz = pos.getZ(i);
+
+          // Height parameter t: 0 at wrist base, 1 at knuckle ridge
+          const t = (uy + 1) * 0.5;
+          // Breadth profile: narrower at wrist, fuller across palm, soft rounding at top
+          const breadthFactor = 0.31 + 0.175 * Math.sin(Math.pow(t, 0.85) * Math.PI * 0.82);
+          let x = ux * breadthFactor * (1.0 + 0.05 * Math.exp(-Math.pow((uy + 0.18) * 2.2, 2)));
+
+          // Base vertical palm height (-0.42 to +0.40)
+          let y = uy * 0.41;
+
+          // Anatomical radial-to-ulnar knuckle slope (Middle highest, Pinky lower)
+          if (uy > 0.15) {
+            const topInfluence = (uy - 0.15) / 0.85;
+            const knuckleArch = 0.055 * Math.exp(-Math.pow((ux + 0.15) * 1.9, 2));
+            const ulnarDrop = ux > 0.15 ? -0.095 * Math.pow((ux - 0.15) / 0.85, 1.35) : 0;
+            const radialSlope = ux < -0.35 ? -0.035 * Math.pow((-0.35 - ux) / 0.65, 1.4) : 0;
+            y += topInfluence * (knuckleArch + ulnarDrop + radialSlope);
           }
 
-          // Anatomical Dorsal Arch (Back of hand curves gracefully outwards)
-          if (z > 0) {
-            z += 0.05 * Math.cos(x * 2.4) * (1.0 - Math.abs(y) * 0.45);
+          // Natural slim hand thickness (~0.135 half-depth)
+          let z = uz * (0.125 + 0.025 * Math.sin(t * Math.PI));
+
+          // Dorsal Arch (back of hand curves gracefully outward)
+          if (uz > 0) {
+            z += 0.028 * (1.0 - ux * ux * 0.65) * Math.sin(t * Math.PI);
+            // Subtle dorsal extensor tendon relief ridges
+            const tendonCenters = [-0.60, -0.20, 0.24, 0.65];
+            for (let k = 0; k < tendonCenters.length; k++) {
+              const dist = ux - tendonCenters[k];
+              z += 0.008 * Math.exp(-dist * dist * 42) * Math.sin(t * Math.PI);
+            }
           } else {
-            // Palmar Concavity (Hollow cup of the palm)
-            z += 0.035 * (1.0 - Math.cos(x * 2.6)) * (1.0 - Math.abs(y) * 0.4);
+            // Palmar Concavity (hollow center of the palm)
+            const hollow = Math.exp(-(ux * ux * 3.8 + (uy + 0.03) * (uy + 0.03) * 3.6));
+            z += 0.036 * hollow;
           }
 
-          // Natural taper towards wrist (y < 0)
-          if (y < 0) {
-            const taper = 1.0 + (y / 0.45) * 0.16;
-            x *= taper;
-            z *= (1.0 + (y / 0.45) * 0.10);
+          // Fleshy Thenar Eminence (Thumb ball pad on radial/lower palm)
+          const thenarDist = Math.pow((ux + 0.56) * 2.1, 2) + Math.pow((uy + 0.34) * 2.2, 2);
+          const thenarSwell = Math.exp(-thenarDist);
+          if (uz < 0.35) {
+            z -= 0.048 * thenarSwell;
+          }
+          x -= 0.032 * thenarSwell;
+
+          // Fleshy Hypothenar Eminence (Pinky-side palmar cushion)
+          const hypoDist = Math.pow((ux - 0.66) * 2.4, 2) + Math.pow((uy + 0.26) * 2.1, 2);
+          const hypoSwell = Math.exp(-hypoDist);
+          if (uz < 0.3) {
+            z -= 0.028 * hypoSwell;
           }
 
-          // Knuckle arch along MCP ridge (middle finger is slightly elevated)
-          if (y > 0) {
-            y += 0.045 * Math.cos(x * 2.8);
+          // Knuckle ridge (MCP) subtle palmar pad cushion under fingers
+          const mcpPad = Math.exp(-Math.pow((uy - 0.68) * 3.5, 2)) * (1.0 - ux * ux * 0.5);
+          if (uz < 0.25) {
+            z -= 0.018 * mcpPad;
           }
 
           pos.setXYZ(i, x, y, z);
         }
-        palmGeo.computeVertexNormals();
 
+        geo.computeVertexNormals();
+        applyVertexColorGradient(geo, 0xF5E5DA, 0xE6C7B7, (x, y, z) => {
+          const palmWarm = z < 0 ? 0.55 : 0.08;
+          const knuckleTint = y > 0.26 ? 0.22 : 0.0;
+          return palmWarm + knuckleTint;
+        });
+        return geo;
+      }
+
+      function createSculptedPhalanxMesh(rBottom, rTop, height, isDistal, isThumbTip) {
+        const group = new THREE.Group();
+        const profile = [];
+        const steps = 20;
+        const totalH = isDistal ? height * 1.06 : height;
+
+        // Start slightly below y=0 so segment blends continuously into spherical joint condyle
+        profile.push(new THREE.Vector2(0, -rBottom * 0.22));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const y = -rBottom * 0.20 + t * (totalH + rBottom * 0.20);
+          let r = rBottom + (rTop - rBottom) * t;
+
+          if (!isDistal) {
+            // Subtle organic phalanx contour: fuller mid-belly, soft waist near joints
+            const belly = 1.0 + 0.055 * Math.sin(t * Math.PI) - 0.03 * Math.sin(t * Math.PI * 2);
+            r *= belly;
+          } else {
+            // Natural fingertip parabolic dome taper
+            if (t > 0.55) {
+              const tipT = (t - 0.55) / 0.45;
+              r *= Math.sqrt(Math.max(0, 1.0 - tipT * tipT));
+            } else {
+              r *= 1.0 + 0.04 * Math.sin((t / 0.55) * Math.PI);
+            }
+          }
+          profile.push(new THREE.Vector2(Math.max(0, r), y));
+        }
+        profile.push(new THREE.Vector2(0, totalH + (isDistal ? 0.002 : rTop * 0.22)));
+
+        const geo = new THREE.LatheGeometry(profile, 28);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          let x = pos.getX(i);
+          const y = pos.getY(i);
+          let z = pos.getZ(i);
+
+          // Natural elliptical cross-section (fingers are wider laterally than thick)
+          x *= isThumbTip ? 1.08 : 1.02;
+          z *= isThumbTip ? 0.80 : 0.84;
+
+          if (isDistal) {
+            const nt = Math.max(0, Math.min(1, y / totalH));
+            // Fleshy palmar fingertip pad (pulpa)
+            if (z < 0 && nt > 0.15 && nt < 0.88) {
+              z -= rTop * 0.14 * Math.sin(((nt - 0.15) / 0.73) * Math.PI);
+            }
+            // Gently flattened dorsal nail bed
+            if (z > 0 && nt > 0.42) {
+              z *= 0.88;
+            }
+          }
+          pos.setXYZ(i, x, y, z);
+        }
+        geo.computeVertexNormals();
+
+        applyVertexColorGradient(geo, 0xF5E5DA, 0xE7C8B9, (x, y, z) => {
+          const palmarWarm = z < 0 ? 0.45 : 0.06;
+          const tipBlush = isDistal ? Math.max(0, y / totalH - 0.45) * 0.55 : 0.0;
+          const creaseWarm = Math.exp(-Math.pow((y / Math.max(0.01, height)) * 4.5, 2)) * 0.25;
+          return palmarWarm + tipBlush + creaseWarm;
+        });
+
+        const phalanxMesh = new THREE.Mesh(geo, gloveMaterial);
+        phalanxMesh.castShadow = true;
+        phalanxMesh.receiveShadow = true;
+        group.add(phalanxMesh);
+
+        // Realistic curved anatomical fingernail on distal phalanx
+        if (isDistal) {
+          const nailWidth = rTop * (isThumbTip ? 0.76 : 0.70);
+          const nailLen = height * (isThumbTip ? 0.52 : 0.48);
+          const nailGeo = new THREE.SphereGeometry(1, 20, 14, 0, Math.PI, 0, Math.PI);
+          const nPos = nailGeo.attributes.position;
+          for (let i = 0; i < nPos.count; i++) {
+            const nx = nPos.getX(i) * nailWidth;
+            const ny = nPos.getY(i) * nailLen * 0.5;
+            const nz = nPos.getZ(i) * (rTop * 0.24);
+            nPos.setXYZ(i, nx, ny, nz);
+          }
+          nailGeo.computeVertexNormals();
+          const nailMesh = new THREE.Mesh(nailGeo, nailMaterial);
+          nailMesh.position.set(0, height * 0.64, rTop * 0.62);
+          nailMesh.rotation.x = -0.08;
+          group.add(nailMesh);
+        }
+
+        return group;
+      }
+
+      function createJointCondyle(rad) {
+        const sphere = new THREE.Mesh(new THREE.SphereGeometry(rad, 24, 18), gloveMaterial);
+        sphere.scale.set(1.0, 0.92, 0.85);
+        sphere.castShadow = true;
+        sphere.receiveShadow = true;
+        return sphere;
+      }
+
+      function createInterdigitalWeb(x1, y1, z1, x2, y2, z2) {
+        const webGeo = new THREE.SphereGeometry(0.068, 18, 14);
+        const webMesh = new THREE.Mesh(webGeo, gloveMaterial);
+        webMesh.position.set((x1 + x2) * 0.5, (y1 + y2) * 0.5 + 0.015, (z1 + z2) * 0.5);
+        webMesh.scale.set(1.35, 0.85, 0.75);
+        webMesh.castShadow = true;
+        webMesh.receiveShadow = true;
+        return webMesh;
+      }
+
+      // Procedural 3D Anatomical Rehabilitation Hand Assembly
+      function buildWhiteRehabGlove() {
+        const skinBump = createMicroSurfaceBumpTexture();
+
+        // Warm Natural Alabaster-Skin / Medical Silicone-Skin Material with Vertex Color Shading
+        gloveMaterial = new THREE.MeshPhysicalMaterial({
+          color: 0xFFFFFF,
+          vertexColors: true,
+          roughness: 0.44,
+          metalness: 0.0,
+          clearcoat: 0.16,
+          clearcoatRoughness: 0.48,
+          reflectivity: 0.35,
+          bumpMap: skinBump,
+          bumpScale: 0.0022
+        });
+
+        // Glossy Natural Keratin Fingernail Material
+        nailMaterial = new THREE.MeshPhysicalMaterial({
+          color: 0xFCF1EB,
+          roughness: 0.18,
+          metalness: 0.0,
+          clearcoat: 0.85,
+          clearcoatRoughness: 0.12
+        });
+
+        // Sleek Medical Rehab Wrist Sensor Band Material
+        cuffMaterial = new THREE.MeshPhysicalMaterial({
+          color: 0x1E293B,
+          roughness: 0.62,
+          metalness: 0.12,
+          clearcoat: 0.25,
+          clearcoatRoughness: 0.4
+        });
+
+        // Dorsal Bioelectric Flex-Sensor Filament Material (Glows cyan/teal on active signal)
+        jointSensorMaterial = new THREE.MeshStandardMaterial({
+          color: 0x38BDF8,
+          emissive: 0x0284C7,
+          emissiveIntensity: 0.35,
+          roughness: 0.22,
+          metalness: 0.75
+        });
+
+        wristLedMaterial = new THREE.MeshStandardMaterial({
+          color: 0x2DD4BF,
+          emissive: 0x0D9488,
+          emissiveIntensity: 0.6,
+          roughness: 0.2,
+          metalness: 0.4
+        });
+
+        // 1. Sculpted Forearm & Wrist Base
+        const forearmGeo = createAnatomicalForearmGeometry();
+        const forearmMesh = new THREE.Mesh(forearmGeo, gloveMaterial);
+        forearmMesh.position.set(0, -0.58, 0);
+        forearmMesh.castShadow = true;
+        forearmMesh.receiveShadow = true;
+        gloveGroup.add(forearmMesh);
+
+        // Slim Smart Sensor Wrist Strap (Wearable Rehab Cuff)
+        const strapGeo = new THREE.CylinderGeometry(0.325, 0.34, 0.18, 36);
+        const strapMesh = new THREE.Mesh(strapGeo, cuffMaterial);
+        strapMesh.position.set(0, -0.78, 0);
+        strapMesh.scale.set(1.0, 1.0, 0.66);
+        strapMesh.castShadow = true;
+        gloveGroup.add(strapMesh);
+
+        // Dorsal Wrist Telemetry Pod
+        const podGeo = new THREE.BoxGeometry(0.18, 0.12, 0.045, 4, 4, 2);
+        const podMesh = new THREE.Mesh(podGeo, cuffMaterial);
+        podMesh.position.set(0, -0.78, 0.215);
+        gloveGroup.add(podMesh);
+
+        const ledGeo = new THREE.SphereGeometry(0.022, 16, 12);
+        const ledMesh = new THREE.Mesh(ledGeo, wristLedMaterial);
+        ledMesh.position.set(0, -0.78, 0.242);
+        ledMesh.scale.set(1.3, 0.8, 0.6);
+        gloveGroup.add(ledMesh);
+
+        // 2. Sculpted Anatomical Palm
+        const palmGroup = new THREE.Group();
+        palmGroup.position.set(0, -0.21, 0);
+
+        const palmGeo = createAnatomicalPalmGeometry();
         const palmMesh = new THREE.Mesh(palmGeo, gloveMaterial);
         palmMesh.castShadow = true;
         palmMesh.receiveShadow = true;
         palmGroup.add(palmMesh);
 
-        // Fleshy Thenar Eminence (Thumb Ball Muscle) - Essential for realistic organic hand contour
-        const thenarGeo = new THREE.SphereGeometry(0.28, 32, 24);
-        const thenarMesh = new THREE.Mesh(thenarGeo, gloveMaterial);
-        thenarMesh.scale.set(1.2, 1.45, 0.95);
-        thenarMesh.position.set(-0.35, -0.20, 0.04);
-        thenarMesh.rotation.set(0.15, 0.35, -0.38);
-        thenarMesh.castShadow = true;
-        thenarMesh.receiveShadow = true;
-        palmGroup.add(thenarMesh);
-
-        // Fleshy Hypothenar Eminence (Ulnar/Pinky Side Cushion)
-        const hypothenarGeo = new THREE.SphereGeometry(0.24, 32, 24);
-        const hypothenarMesh = new THREE.Mesh(hypothenarGeo, gloveMaterial);
-        hypothenarMesh.scale.set(0.85, 1.45, 0.85);
-        hypothenarMesh.position.set(0.35, -0.18, 0.03);
-        hypothenarMesh.rotation.set(0.1, -0.2, 0.2);
-        hypothenarMesh.castShadow = true;
-        hypothenarMesh.receiveShadow = true;
-        palmGroup.add(hypothenarMesh);
-
-        // Dorsal Extensor Tendon Relief Ridges (White Glove Signature Feature from User Photo)
+        // Subtle dorsal sensor hub lines on back of palm
         dorsalTendons = [];
-        const tendonTargets = [-0.31, -0.09, 0.13, 0.34];
-        tendonTargets.forEach((targetX, idx) => {
-          const tendonGeo = new THREE.CylinderGeometry(0.02, 0.032, 0.78, 16);
-          const tendonMesh = new THREE.Mesh(tendonGeo, gloveMaterial);
-          tendonMesh.position.set(targetX * 0.75, 0.05, 0.185);
-          tendonMesh.rotation.z = -targetX * 0.18;
-          palmGroup.add(tendonMesh);
-          dorsalTendons.push(tendonMesh);
+        const hubLines = [-0.26, -0.09, 0.09, 0.25];
+        hubLines.forEach((hx, idx) => {
+          const curve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(hx * 0.42, -0.44, 0.14),
+            new THREE.Vector3(hx * 0.72, -0.10, 0.165),
+            new THREE.Vector3(hx * 1.05, 0.26 - idx * 0.015, 0.115)
+          ]);
+          const tubeGeo = new THREE.TubeGeometry(curve, 16, 0.007, 8, false);
+          const tubeMesh = new THREE.Mesh(tubeGeo, jointSensorMaterial);
+          palmGroup.add(tubeMesh);
+          dorsalTendons.push(tubeMesh);
         });
 
         gloveGroup.add(palmGroup);
 
-        // 3. Articulated 5 Fingers with Smooth Spherical Capsule Joints
-        // [name, knuckleX, knuckleY, knuckleZ, baseScale, radius, isThumb]
+        // 3. Anatomically Proportioned 5 Fingers + Interdigital Webbing
         const fingerDefs = [
-          { name: 'Thumb', x: -0.48, y: -0.26, z: 0.11, lengthScale: 0.74, radius: 0.108, isThumb: true },
-          { name: 'Index', x: -0.32, y: 0.19, z: 0.04, lengthScale: 0.95, radius: 0.094 },
-          { name: 'Middle', x: -0.09, y: 0.23, z: 0.05, lengthScale: 1.06, radius: 0.096 },
-          { name: 'Ring', x: 0.14, y: 0.20, z: 0.04, lengthScale: 0.97, radius: 0.092 },
-          { name: 'Pinky', x: 0.35, y: 0.13, z: 0.02, lengthScale: 0.76, radius: 0.080 },
+          { name: 'Thumb',  x: -0.37, y: -0.25, z: -0.04, lengthScale: 0.78, radius: 0.088, spreadZ: 0.62, isThumb: true },
+          { name: 'Index',  x: -0.30, y:  0.14, z: 0.015, lengthScale: 0.90, radius: 0.076, spreadZ: 0.10 },
+          { name: 'Middle', x: -0.10, y:  0.175, z: 0.025, lengthScale: 1.00, radius: 0.079, spreadZ: 0.02 },
+          { name: 'Ring',   x:  0.11, y:  0.15, z: 0.015, lengthScale: 0.92, radius: 0.075, spreadZ: -0.06 },
+          { name: 'Pinky',  x:  0.305, y: 0.075, z: -0.005, lengthScale: 0.72, radius: 0.065, spreadZ: -0.15 }
         ];
+
+        // Interdigital webbing between finger MCP roots (eliminates unnatural gaps)
+        for (let f = 1; f < fingerDefs.length - 1; f++) {
+          const a = fingerDefs[f];
+          const b = fingerDefs[f + 1];
+          gloveGroup.add(createInterdigitalWeb(a.x, a.y, a.z, b.x, b.y, b.z));
+        }
+
+        // Thumb-Index web fold (1st dorsal interosseous web)
+        const thumbWebGeo = new THREE.SphereGeometry(0.11, 20, 14);
+        const thumbWeb = new THREE.Mesh(thumbWebGeo, gloveMaterial);
+        thumbWeb.position.set(-0.33, -0.06, -0.01);
+        thumbWeb.scale.set(1.15, 1.3, 0.58);
+        thumbWeb.rotation.z = 0.48;
+        thumbWeb.castShadow = true;
+        thumbWeb.receiveShadow = true;
+        gloveGroup.add(thumbWeb);
 
         fingerJoints = [];
 
-        fingerDefs.forEach((def) => {
-          const fingerChain = createArticulatedFinger(def);
-          fingerGroupToPalm(fingerChain, def);
+        fingerDefs.forEach((def, idx) => {
+          const fingerChain = createArticulatedFinger(def, idx);
+          gloveGroup.add(fingerChain);
         });
       }
 
-      function createSmoothCapsulePhalanx(rBottom, rTop, height) {
-        const phalanxGroup = new THREE.Group();
-
-        // Smooth tapered cylinder body
-        const cylGeo = new THREE.CylinderGeometry(rTop, rBottom, height, 24, 4);
-        const cylMesh = new THREE.Mesh(cylGeo, gloveMaterial);
-        cylMesh.position.y = height * 0.5;
-        cylMesh.castShadow = true;
-        cylMesh.receiveShadow = true;
-        phalanxGroup.add(cylMesh);
-
-        // Spherical joint caps that eliminate flat ends and blend segments seamlessly
-        const bottomSphere = new THREE.Mesh(new THREE.SphereGeometry(rBottom, 24, 16), gloveMaterial);
-        bottomSphere.position.y = 0;
-        bottomSphere.castShadow = true;
-        bottomSphere.receiveShadow = true;
-        phalanxGroup.add(bottomSphere);
-
-        const topSphere = new THREE.Mesh(new THREE.SphereGeometry(rTop, 24, 16), gloveMaterial);
-        topSphere.position.y = height;
-        topSphere.castShadow = true;
-        topSphere.receiveShadow = true;
-        phalanxGroup.add(topSphere);
-
-        return phalanxGroup;
-      }
-
-      function createArticulatedFinger(def) {
-        // Root Knuckle Joint
+      function createArticulatedFinger(def, fingerIdx) {
         const rootJoint = new THREE.Group();
         rootJoint.position.set(def.x, def.y, def.z);
 
-        if (def.isThumb) {
-          // Anatomical opposable thumb posture (volar-radial abduction)
-          rootJoint.rotation.set(0.35, 0.48, 0.78);
-        } else {
-          // Natural finger fan spread
-          rootJoint.rotation.set(0.04, 0, -(def.x * 0.16));
-        }
-
-        const segLen = 0.36 * def.lengthScale;
         const rad = def.radius;
 
-        // Smooth Knuckle Condyle Sphere at Base (MCP joint)
-        const knuckleSphere = new THREE.Mesh(new THREE.SphereGeometry(rad * 1.08, 24, 20), gloveMaterial);
-        knuckleSphere.position.set(0, 0, 0);
-        knuckleSphere.castShadow = true;
-        rootJoint.add(knuckleSphere);
+        if (def.isThumb) {
+          // Anatomical 2-phalanx Thumb with CMC/MCP base emerging from Thenar Eminence
+          rootJoint.rotation.set(-0.28, -0.45, def.spreadZ);
 
-        // --- Segment 1: Proximal Phalanx Capsule ---
-        const seg1Mesh = createSmoothCapsulePhalanx(rad, rad * 0.91, segLen);
+          const cmcLen = 0.25 * def.lengthScale;
+          const metacarpalMesh = createSculptedPhalanxMesh(rad * 1.15, rad * 0.98, cmcLen, false, false);
+          rootJoint.add(metacarpalMesh);
+
+          const mcpJoint = new THREE.Group();
+          mcpJoint.position.set(0, cmcLen, 0);
+          rootJoint.add(mcpJoint);
+          mcpJoint.add(createJointCondyle(rad * 0.98));
+
+          const proxLen = 0.30 * def.lengthScale;
+          const proxMesh = createSculptedPhalanxMesh(rad * 0.98, rad * 0.88, proxLen, false, false);
+          mcpJoint.add(proxMesh);
+
+          // Slim dorsal flex sensor strip on thumb
+          const thumbSensorGeo = new THREE.BoxGeometry(0.016, proxLen * 0.72, 0.012);
+          const thumbSensor = new THREE.Mesh(thumbSensorGeo, jointSensorMaterial);
+          thumbSensor.position.set(0, proxLen * 0.45, rad * 0.80);
+          mcpJoint.add(thumbSensor);
+
+          const ipJoint = new THREE.Group();
+          ipJoint.position.set(0, proxLen, 0);
+          mcpJoint.add(ipJoint);
+          ipJoint.add(createJointCondyle(rad * 0.88));
+
+          const distLen = 0.26 * def.lengthScale;
+          const distMesh = createSculptedPhalanxMesh(rad * 0.88, rad * 0.76, distLen, true, true);
+          ipJoint.add(distMesh);
+
+          fingerJoints.push({
+            name: def.name,
+            index: fingerIdx,
+            root: rootJoint,
+            mid: mcpJoint,
+            tip: ipJoint,
+            isThumb: true,
+            baseSpreadZ: def.spreadZ,
+            sensorMesh: thumbSensor
+          });
+          return rootJoint;
+        }
+
+        // Standard 3-Phalanx Anatomical Finger (Proximal -> Middle -> Distal)
+        rootJoint.rotation.set(-0.08, 0, def.spreadZ);
+
+        const seg1Len = 0.355 * def.lengthScale;
+        const seg2Len = 0.255 * def.lengthScale;
+        const seg3Len = 0.205 * def.lengthScale;
+
+        // MCP Knuckle Condyle
+        rootJoint.add(createJointCondyle(rad * 1.04));
+
+        // Proximal Phalanx
+        const seg1Mesh = createSculptedPhalanxMesh(rad * 0.98, rad * 0.88, seg1Len, false, false);
         rootJoint.add(seg1Mesh);
 
-        // Recessed Sensor Band on proximal joint
-        const sensorGeo = new THREE.CylinderGeometry(rad * 0.96, rad * 0.96, 0.05, 24);
+        // Slim Dorsal Smart Flex-Sensor Strip along Proximal Phalanx
+        const sensorGeo = new THREE.BoxGeometry(0.014, seg1Len * 0.76, 0.010);
         const sensor1 = new THREE.Mesh(sensorGeo, jointSensorMaterial);
-        sensor1.position.y = segLen * 0.5;
+        sensor1.position.set(0, seg1Len * 0.50, rad * 0.80);
         rootJoint.add(sensor1);
 
-        // --- Middle Joint (PIP Joint) with Spherical Condyle ---
+        // PIP Joint
         const midJoint = new THREE.Group();
-        midJoint.position.set(0, segLen, 0);
+        midJoint.position.set(0, seg1Len, 0);
         rootJoint.add(midJoint);
+        midJoint.add(createJointCondyle(rad * 0.90));
 
-        const pipSphere = new THREE.Mesh(new THREE.SphereGeometry(rad * 0.96, 24, 18), gloveMaterial);
-        pipSphere.position.set(0, 0, 0);
-        pipSphere.castShadow = true;
-        midJoint.add(pipSphere);
-
-        const seg2Len = segLen * 0.78;
-        const seg2Mesh = createSmoothCapsulePhalanx(rad * 0.91, rad * 0.83, seg2Len);
+        // Middle Phalanx
+        const seg2Mesh = createSculptedPhalanxMesh(rad * 0.88, rad * 0.79, seg2Len, false, false);
         midJoint.add(seg2Mesh);
 
-        // --- Distal Joint (DIP Joint) & Fingertip Pulpa ---
+        // Slim Dorsal Flex-Sensor Strip along Middle Phalanx
+        const sensor2Geo = new THREE.BoxGeometry(0.012, seg2Len * 0.72, 0.009);
+        const sensor2 = new THREE.Mesh(sensor2Geo, jointSensorMaterial);
+        sensor2.position.set(0, seg2Len * 0.50, rad * 0.72);
+        midJoint.add(sensor2);
+
+        // DIP Joint
         const tipJoint = new THREE.Group();
         tipJoint.position.set(0, seg2Len, 0);
         midJoint.add(tipJoint);
+        tipJoint.add(createJointCondyle(rad * 0.80));
 
-        const dipSphere = new THREE.Mesh(new THREE.SphereGeometry(rad * 0.85, 24, 18), gloveMaterial);
-        dipSphere.position.set(0, 0, 0);
-        dipSphere.castShadow = true;
-        tipJoint.add(dipSphere);
-
-        const seg3Len = segLen * 0.62;
-        const seg3Mesh = createSmoothCapsulePhalanx(rad * 0.83, rad * 0.72, seg3Len);
+        // Distal Phalanx + Sculpted Fingertip & Nail
+        const seg3Mesh = createSculptedPhalanxMesh(rad * 0.79, rad * 0.70, seg3Len, true, false);
         tipJoint.add(seg3Mesh);
 
-        // Organic Fingertip Pulpa (Smoothly rounded natural fingertip)
-        const fingertipGeo = new THREE.SphereGeometry(rad * 0.74, 24, 24);
-        const fingertipMesh = new THREE.Mesh(fingertipGeo, gloveMaterial);
-        fingertipMesh.position.set(0, seg3Len * 0.92, 0.01);
-        fingertipMesh.scale.set(1.0, 1.35, 0.92);
-        fingertipMesh.castShadow = true;
-        tipJoint.add(fingertipMesh);
-
-        // Register joint node for kinematic flex animation
         fingerJoints.push({
           name: def.name,
+          index: fingerIdx,
           root: rootJoint,
           mid: midJoint,
           tip: tipJoint,
-          isThumb: !!def.isThumb,
+          isThumb: false,
+          baseSpreadZ: def.spreadZ,
           sensorMesh: sensor1
         });
 
         return rootJoint;
       }
 
-      function fingerGroupToPalm(rootJoint, def) {
-        gloveGroup.add(rootJoint);
-      }
-
-      // Animation Loop with Real-Time Kinematic Damping
+      // Animation Loop with Anatomical Joint Cascade, Palmar Convergence & Real-Time Damping
       let lastTime = performance.now();
 
       function animateThreeHand() {
@@ -2329,51 +2678,78 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
         const delta = Math.min((now - lastTime) * 0.001, 0.1);
         lastTime = now;
 
-        // Smooth rotation damping (Drag interaction + resting breathing orbit)
-        const idleSway = Math.sin(now * 0.0015) * 0.06;
-        gloveRotationY += (targetRotationY + idleSway - gloveRotationY) * 0.1;
-        gloveRotationX += (targetRotationX - gloveRotationX) * 0.1;
+        // Gentle studio breathing orbit + drag-to-rotate damping
+        const idleSway = Math.sin(now * 0.0013) * 0.055;
+        gloveRotationY += (targetRotationY + idleSway - gloveRotationY) * 0.09;
+        gloveRotationX += (targetRotationX - gloveRotationX) * 0.09;
 
         gloveGroup.rotation.y = gloveRotationY;
         gloveGroup.rotation.x = gloveRotationX;
 
-        // Smoothly interpolate hand flexion towards target from MQTT (or Simulator)
-        // currentHandFlex: 0.0 (fully extended flat open hand) to 1.0 (full clenched flexed fist)
-        currentHandFlex += (targetHandFlex - currentHandFlex) * (isSpasticPose ? 0.35 : 0.12);
+        // Smoothly interpolate flexion towards target from MQTT / Screening
+        currentHandFlex += (targetHandFlex - currentHandFlex) * (isSpasticPose ? 0.34 : 0.13);
 
-        // Apply Kinematic Joint Rotations to each finger
+        // Subtle physiological micro-motion during active screening
+        const screenBreath = isScreeningActive ? Math.sin(now * 0.0032) * 0.015 : 0;
+        const effectiveFlex = Math.max(0, Math.min(1, currentHandFlex + screenBreath));
+
         fingerJoints.forEach((fj) => {
           if (fj.isThumb) {
-            // Thumb flexes across palm (adduction + flexion)
-            const thumbAngle = currentHandFlex * 1.05;
-            fj.root.rotation.x = 0.3 + thumbAngle * 0.6;
-            fj.root.rotation.z = 0.75 - thumbAngle * 0.45;
-            fj.mid.rotation.x = thumbAngle * 0.75;
-            fj.tip.rotation.x = thumbAngle * 0.65;
+            // Opposable thumb sweeps naturally across the palmar (-z) side toward Index/Middle pads
+            const tFlex = effectiveFlex * 1.05;
+            fj.root.rotation.x = -0.28 - tFlex * 0.38;
+            fj.root.rotation.y = -0.45 - tFlex * 0.36;
+            fj.root.rotation.z = fj.baseSpreadZ - tFlex * 0.50;
+            fj.mid.rotation.x = -0.08 - tFlex * 0.68;
+            fj.tip.rotation.x = -0.06 - tFlex * 0.74;
           } else {
-            // Index, Middle, Ring, Pinky joint articulation
-            // Knuckle (MCP): 0° to ~80° (1.4 rad)
-            // PIP joint: 0° to ~95° (1.65 rad)
-            // DIP joint: 0° to ~60° (1.05 rad)
-            const flexRad = currentHandFlex * 1.55;
-            fj.root.rotation.x = 0.05 + flexRad * 0.85;
-            fj.mid.rotation.x = flexRad * 0.95;
-            fj.tip.rotation.x = flexRad * 0.75;
-          }
+            // Natural anatomical finger cascade curving inward toward the palm (-z)
+            const cascadeRest = (fj.index - 1) * 0.032;
+            const cascadeGain = 0.94 + (fj.index - 1) * 0.04;
+            const flexRad = effectiveFlex * 1.52 * cascadeGain;
 
-          // Active bioelectric glow on joint sensors based on sEMG activity
-          if (fj.sensorMesh && fj.sensorMesh.material) {
-            if (isSpasticPose) {
-              fj.sensorMesh.material.color.setHex(0xE11D48); // Rose/Red warning glow
-              fj.sensorMesh.material.emissive.setHex(0xBE123C);
-              fj.sensorMesh.material.emissiveIntensity = 0.85 + Math.sin(now * 0.015) * 0.35;
-            } else {
-              fj.sensorMesh.material.color.setHex(0x38BDF8); // Cyan/Sky blue normal glow
-              fj.sensorMesh.material.emissive.setHex(0x0284C7);
-              fj.sensorMesh.material.emissiveIntensity = 0.2 + currentSemgNormalized * 0.6;
-            }
+            // Converge fingers slightly toward center of palm when closing into fist
+            const convergeTargets = [0, -0.08, -0.02, 0.06, 0.14];
+            const convergeZ = (convergeTargets[fj.index] || 0) * effectiveFlex;
+
+            fj.root.rotation.x = -(0.08 + cascadeRest + flexRad * 0.84);
+            fj.root.rotation.z = fj.baseSpreadZ + convergeZ;
+            fj.mid.rotation.x = -(0.10 + cascadeRest * 1.1 + flexRad * 0.98);
+            fj.tip.rotation.x = -(0.06 + cascadeRest * 0.8 + flexRad * 0.72);
           }
         });
+
+        // Update bioelectric sensor filament & wrist LED glow
+        if (jointSensorMaterial) {
+          if (isSpasticPose) {
+            jointSensorMaterial.color.setHex(0xF43F5E);
+            jointSensorMaterial.emissive.setHex(0xE11D48);
+            jointSensorMaterial.emissiveIntensity = 0.95 + Math.sin(now * 0.016) * 0.45;
+          } else if (isScreeningActive) {
+            jointSensorMaterial.color.setHex(0x2DD4BF);
+            jointSensorMaterial.emissive.setHex(0x0D9488);
+            jointSensorMaterial.emissiveIntensity = 0.35 + currentSemgNormalized * 0.75;
+          } else {
+            jointSensorMaterial.color.setHex(0x38BDF8);
+            jointSensorMaterial.emissive.setHex(0x0284C7);
+            jointSensorMaterial.emissiveIntensity = 0.22;
+          }
+        }
+        if (wristLedMaterial) {
+          if (isSpasticPose) {
+            wristLedMaterial.color.setHex(0xF43F5E);
+            wristLedMaterial.emissive.setHex(0xE11D48);
+            wristLedMaterial.emissiveIntensity = 1.1;
+          } else if (isScreeningActive) {
+            wristLedMaterial.color.setHex(0x34D399);
+            wristLedMaterial.emissive.setHex(0x059669);
+            wristLedMaterial.emissiveIntensity = 0.75 + Math.sin(now * 0.005) * 0.25;
+          } else {
+            wristLedMaterial.color.setHex(0x38BDF8);
+            wristLedMaterial.emissive.setHex(0x0284C7);
+            wristLedMaterial.emissiveIntensity = 0.4;
+          }
+        }
 
         renderer.render(scene, camera);
       }
@@ -2474,6 +2850,142 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
       // Initialize subheader timer cleanly in standby
       sessionTimer.textContent = formatMinSec(SCREENING_DURATION_SECS);
 
+      // =========================================================================
+      // MQTT CONNECTION & DOCTOR PLATFORM SCREENING SYNC BRIDGE
+      // =========================================================================
+      const MQTT_CONFIG_STORAGE_KEY = 'neurohand_mqtt_config_v1';
+      let isConnectingMqtt = false;
+      let pendingDoctorSyncQueue = [];
+
+      function loadSavedMqttConfig() {
+        try {
+          const raw = localStorage.getItem(MQTT_CONFIG_STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.host && cfgBrokerHost) cfgBrokerHost.value = saved.host;
+          if (saved.port && cfgBrokerPort) cfgBrokerPort.value = saved.port;
+          if (saved.topic && cfgTopic) cfgTopic.value = saved.topic;
+          if (saved.doctorTopic && cfgDoctorTopic) cfgDoctorTopic.value = saved.doctorTopic;
+          if (saved.feedbackTopic && cfgFeedbackTopic) cfgFeedbackTopic.value = saved.feedbackTopic;
+        } catch (e) {}
+      }
+
+      function saveMqttConfig() {
+        try {
+          localStorage.setItem(MQTT_CONFIG_STORAGE_KEY, JSON.stringify({
+            host: cfgBrokerHost ? cfgBrokerHost.value.trim() : 'broker.hivemq.com',
+            port: cfgBrokerPort ? cfgBrokerPort.value.trim() : '8000',
+            topic: cfgTopic ? cfgTopic.value.trim() : 'neurohand/telemetry/patient01',
+            doctorTopic: cfgDoctorTopic ? cfgDoctorTopic.value.trim() : 'neurohand/screening/patient01',
+            feedbackTopic: cfgFeedbackTopic ? cfgFeedbackTopic.value.trim() : 'neurohand/feedback/patient01'
+          }));
+        } catch (e) {}
+      }
+
+      loadSavedMqttConfig();
+
+      function getPatientIdFromTopic() {
+        const topicStr = (cfgTopic && cfgTopic.value.trim()) || 'neurohand/telemetry/patient01';
+        const parts = topicStr.split('/').filter(Boolean);
+        return parts.length > 0 ? parts[parts.length - 1] : 'patient01';
+      }
+
+      function getDoctorSyncTopics() {
+        const telemetryTopic = (cfgTopic && cfgTopic.value.trim()) || 'neurohand/telemetry/patient01';
+        const doctorTopic = (cfgDoctorTopic && cfgDoctorTopic.value.trim()) || 'neurohand/screening/patient01';
+        const topics = [telemetryTopic];
+        if (doctorTopic && doctorTopic !== telemetryTopic) {
+          topics.push(doctorTopic);
+        }
+        return topics;
+      }
+
+      function buildDoctorScreeningPayload(eventType, payloadData) {
+        const patientId = getPatientIdFromTopic();
+        const patientName = (userProfile && userProfile.name) || DEFAULT_PROFILE_NAME;
+        const nowIso = new Date().toISOString();
+        const extra = (payloadData && typeof payloadData === 'object') ? payloadData : {};
+        return {
+          type: 'screening_event',
+          event: eventType,
+          action: eventType,
+          status: eventType,
+          screening_active: eventType === 'screening_start',
+          patient_id: extra.patient_id || patientId,
+          patient_name: extra.patient_name || patientName,
+          timestamp: nowIso,
+          duration_seconds: SCREENING_DURATION_SECS,
+          ...extra,
+          data: extra
+        };
+      }
+
+      function sendMqttJson(topic, payloadObj, retained) {
+        if (!mqttClient || !isConnected) return false;
+        try {
+          const msg = new Paho.MQTT.Message(JSON.stringify(payloadObj));
+          msg.destinationName = topic;
+          msg.qos = 0;
+          msg.retained = Boolean(retained);
+          mqttClient.send(msg);
+          return true;
+        } catch (err) {
+          console.error('MQTT publish error:', err);
+          return false;
+        }
+      }
+
+      function updateDoctorSyncStatusUI(labelText, isOk) {
+        const statusEl = document.getElementById('doctorSyncStatusText');
+        if (!statusEl) return;
+        statusEl.textContent = labelText;
+        statusEl.className = isOk
+          ? 'text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300'
+          : 'text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-300';
+      }
+
+      function flushPendingDoctorSyncQueue() {
+        if (!mqttClient || !isConnected || pendingDoctorSyncQueue.length === 0) return;
+        const queueCopy = pendingDoctorSyncQueue.splice(0, pendingDoctorSyncQueue.length);
+        queueCopy.forEach((item) => {
+          let sentAny = false;
+          item.topics.forEach((t) => {
+            if (sendMqttJson(t, item.payloadObj, false)) sentAny = true;
+          });
+          if (sentAny) {
+            const timeStr = new Date().toLocaleTimeString('id-ID', { hour12: false });
+            updateDoctorSyncStatusUI(`Terkirim: ${item.eventType} (${timeStr})`, true);
+          }
+        });
+      }
+
+      function publishScreeningToDoctor(eventType, payloadData) {
+        const payloadObj = buildDoctorScreeningPayload(eventType, payloadData);
+        const topics = getDoctorSyncTopics();
+
+        if (mqttClient && isConnected) {
+          let sentAny = false;
+          topics.forEach((t) => {
+            if (sendMqttJson(t, payloadObj, false)) sentAny = true;
+          });
+          if (sentAny) {
+            const timeStr = new Date().toLocaleTimeString('id-ID', { hour12: false });
+            updateDoctorSyncStatusUI(`Terkirim: ${eventType} (${timeStr})`, true);
+            return true;
+          }
+        }
+
+        // Queue event if MQTT WebSocket is still connecting so doctor trigger never gets dropped
+        pendingDoctorSyncQueue = pendingDoctorSyncQueue.filter((item) => item.eventType !== eventType);
+        pendingDoctorSyncQueue.push({ eventType, payloadObj, topics });
+        updateDoctorSyncStatusUI(`Menunggu MQTT: ${eventType}`, false);
+        if (!isConnected && !isConnectingMqtt) {
+          connectMqtt();
+        }
+        return false;
+      }
+      window.publishScreeningToDoctor = publishScreeningToDoctor;
+
       // Connection Status Handler
       function updateConnectionStatus(connected, message) {
         isConnected = connected;
@@ -2499,7 +3011,10 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
           cfgBrokerPort.value = '8884';
         }
 
+        saveMqttConfig();
+
         const clientId = 'neurohand_app_' + Math.random().toString(16).substring(2, 10);
+        isConnectingMqtt = true;
         updateConnectionStatus(false, 'CONNECTING...');
 
         if (mqttClient) {
@@ -2509,13 +3024,50 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
         mqttClient = new Paho.MQTT.Client(host, Number(port), '/mqtt', clientId);
 
         mqttClient.onConnectionLost = function () {
+          isConnectingMqtt = false;
           updateConnectionStatus(false, 'DISCONNECTED');
         };
 
         mqttClient.onMessageArrived = function (msg) {
           try {
             const data = JSON.parse(msg.payloadString);
-            processIncomingTelemetry(data);
+            if (!data || typeof data !== 'object') return;
+
+            const customFeedbackTopic = (cfgFeedbackTopic && cfgFeedbackTopic.value.trim()) || 'neurohand/feedback/patient01';
+            if (
+              msg.destinationName === 'neurohand/feedback/patient01' ||
+              msg.destinationName === customFeedbackTopic ||
+              data.type === 'doctor_prescription' ||
+              data.clinical_note
+            ) {
+              const targetRomVal = Number(data.target_flex || data.target_rom || 75);
+              const physicianName = data.physician || 'Dokter';
+              const intensityMode = data.intensity || 'Aktif Asistif';
+              createAbnormalNotification({
+                type: 'doctor_prescription',
+                severity: 'resep',
+                title: 'Resep Dokter (' + physicianName + ')',
+                message: data.clinical_note || 'Target latihan baru diperbarui oleh dokter.',
+                semg: 0,
+                flexAngle: targetRomVal,
+                recommendation: 'Target ROM: ' + targetRomVal + '° · Mode: ' + intensityMode
+              });
+              const rxTimeStr = new Date().toLocaleTimeString('id-ID', { hour12: false });
+              updateDoctorSyncStatusUI(`Resep diterima (${rxTimeStr})`, true);
+              return;
+            }
+
+            // Ignore SiPasien's own doctor-sync control messages & local simulator echoes
+            if (
+              data.type === 'screening_event' ||
+              data.event === 'screening_start' ||
+              data.event === 'screening_complete' ||
+              data.event === 'screening_cancel' ||
+              data.source === 'sipasien_sim'
+            ) {
+              return;
+            }
+            processIncomingTelemetry(data, true);
           } catch (err) {
             console.error('Payload parse error:', err);
           }
@@ -2526,10 +3078,18 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
           useSSL: isHttps || port === 8884 || port === 8084,
           cleanSession: true,
           onSuccess: function () {
+            isConnectingMqtt = false;
             updateConnectionStatus(true);
             mqttClient.subscribe(topic, { qos: 0 });
+            mqttClient.subscribe('neurohand/feedback/patient01', { qos: 0 });
+            const customFeedbackTopic = (cfgFeedbackTopic && cfgFeedbackTopic.value.trim()) || 'neurohand/feedback/patient01';
+            if (customFeedbackTopic && customFeedbackTopic !== 'neurohand/feedback/patient01') {
+              mqttClient.subscribe(customFeedbackTopic, { qos: 0 });
+            }
+            flushPendingDoctorSyncQueue();
           },
           onFailure: function () {
+            isConnectingMqtt = false;
             updateConnectionStatus(false, 'CONN ERROR');
           }
         };
@@ -2537,6 +3097,7 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
         try {
           mqttClient.connect(connectOptions);
         } catch (e) {
+          isConnectingMqtt = false;
           updateConnectionStatus(false, 'ERROR');
         }
       }
@@ -2567,7 +3128,7 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
         const telemetryLogs = loadCloudTelemetryLogs();
         let lastPacketTime = Date.now();
 
-        function processIncomingTelemetry(data) {
+        function processIncomingTelemetry(data, fromMqtt = true) {
           // Gate signal measurement: only measure & record when "Mulai screening" is active
           if (!isScreeningActive) {
             return;
@@ -2584,6 +3145,20 @@ client.publish("neurohand/telemetry/patient01", json);</pre>
 
           if (rawSemg >= 2800 || status.includes('SPASTICITY')) {
             status = 'SPASTICITY DETECTED';
+          }
+
+          // Stream locally simulated screening telemetry to MQTT so Doctor platform receives live graphs too
+          if (!fromMqtt && mqttClient && isConnected) {
+            const simTopic = (cfgTopic && cfgTopic.value.trim()) || 'neurohand/telemetry/patient01';
+            sendMqttJson(simTopic, {
+              patient_id: getPatientIdFromTopic(),
+              patient_name: (userProfile && userProfile.name) || DEFAULT_PROFILE_NAME,
+              semg: rawSemg,
+              flex_angle: flexAngle,
+              status: status,
+              screening_active: true,
+              source: 'sipasien_sim'
+            }, false);
           }
 
           if (rawSemg > peakSemg) peakSemg = rawSemg;
@@ -2943,7 +3518,7 @@ void loop() {
             semg: semgVal,
             flex_angle: parseFloat(simAngle.toFixed(1)),
             status: 'NORMAL'
-          });
+          }, false);
         }, 1000);
       }
 
@@ -3910,6 +4485,15 @@ void loop() {
 
         updateScreeningUI();
 
+        // Notify Doctor platform automatically via MQTT that patient entered Screening Mode
+        publishScreeningToDoctor("screening_start", {
+          patient_id: getPatientIdFromTopic(),
+          patient_name: (userProfile && userProfile.name) || DEFAULT_PROFILE_NAME,
+          duration_minutes: Math.round(SCREENING_DURATION_SECS / 60),
+          duration_seconds: SCREENING_DURATION_SECS,
+          started_at: new Date().toISOString()
+        });
+
         if (screeningWaitHintTimer) clearTimeout(screeningWaitHintTimer);
         screeningWaitHintTimer = setTimeout(() => {
           if (isScreeningActive && screeningPacketCount === 0 && screeningWaitingHint) {
@@ -4005,10 +4589,14 @@ void loop() {
         renderScreeningResultScreen(newEntry);
         updateScreeningUI();
         resetLiveDashboardToStandby();
+
+        // Publish completed screening entry automatically to Doctor platform via MQTT
+        publishScreeningToDoctor("screening_complete", newEntry);
       }
 
       function cancelScreeningSession() {
         if (!isScreeningActive) return;
+        const elapsedBeforeCancel = screeningElapsedSecs;
         isScreeningActive = false;
         if (screeningInterval) {
           clearInterval(screeningInterval);
@@ -4024,6 +4612,13 @@ void loop() {
         dashboardViewMode = 'standby';
         updateScreeningUI();
         resetLiveDashboardToStandby();
+
+        publishScreeningToDoctor("screening_cancel", {
+          patient_id: getPatientIdFromTopic(),
+          patient_name: (userProfile && userProfile.name) || DEFAULT_PROFILE_NAME,
+          elapsed_seconds: elapsedBeforeCancel,
+          cancelled_at: new Date().toISOString()
+        });
       }
 
       if (btnStartScreening) btnStartScreening.addEventListener('click', startScreeningSession);

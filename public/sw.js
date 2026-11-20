@@ -1,5 +1,5 @@
 // SYNAPSE NeuroHand-IoT PWA Service Worker
-const CACHE_NAME = 'synapse-neurohand-v2';
+const CACHE_NAME = 'synapse-neurohand-v3';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
